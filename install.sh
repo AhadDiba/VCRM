@@ -2,7 +2,7 @@
 # =============================================================================
 #  CRM installer and manager — no Docker, for Ubuntu 22.04 / 24.04
 #
-#  Install: curl -fsSL https://raw.githubusercontent.com/AhadDiba/CRM/main/install.sh | sudo bash
+#  Install: curl -fsSL https://raw.githubusercontent.com/AhadDiba/VCRM/main/install.sh | sudo bash
 #  Manage:  sudo crm status | update | backup | rollback | reconfigure | restart | logs
 #
 #  Components: PostgreSQL, Redis, Nginx, a Python venv and the systemd service "crm-backend",
@@ -11,7 +11,7 @@
 set -Eeuo pipefail
 umask 022
 
-REPO="${CRM_REPO:-AhadDiba/CRM}"
+REPO="${CRM_REPO:-AhadDiba/VCRM}"
 REF="${CRM_REF:-main}"
 ARCHIVE_URL="${CRM_ARCHIVE_URL:-https://codeload.github.com/${REPO}/tar.gz/${REF}}"
 SCRIPT_URL="https://raw.githubusercontent.com/${REPO}/main/install.sh"

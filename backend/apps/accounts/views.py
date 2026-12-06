@@ -117,7 +117,7 @@ class UserListCreateView(APIView):
     def get(self, request):
         qs = users_list(
             search=request.query_params.get("search", "").strip(),
-            department_id=_int_param(request.query_params.get("department")),
+            project_id=_int_param(request.query_params.get("project")),
             is_active=_bool_param(request.query_params.get("is_active")),
         )
         paginator = StandardPagination()

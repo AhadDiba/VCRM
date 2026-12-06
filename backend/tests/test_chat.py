@@ -24,12 +24,12 @@ def client_for(user) -> APIClient:
 
 @pytest.fixture
 def sara(sales):
-    return make_user("sara", departments=[sales], first_name="سارا", last_name="احمدی")
+    return make_user("sara", projects=[sales], first_name="سارا", last_name="احمدی")
 
 
 @pytest.fixture
 def reza(finance):
-    return make_user("reza", departments=[finance], first_name="رضا", last_name="کریمی")
+    return make_user("reza", projects=[finance], first_name="رضا", last_name="کریمی")
 
 
 def make_room(admin_client, *members, title="هماهنگی هفتگی"):

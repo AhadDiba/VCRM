@@ -7,14 +7,14 @@ import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Pagination, Se
 import { api, errorMessage, type Paginated } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatNumber, toFaDigits } from "@/lib/digits";
-import type { Department, Task } from "@/lib/types";
+import type { Project, Task } from "@/lib/types";
 
 import { TaskFormModal } from "./TaskFormModal";
 import { Assignees, DueDate, PriorityBadge, ProgressBar, StatusBadge, TaskCard, useTaskMeta } from "./shared";
 
 type View = "cards" | "table";
 
-const FILTER_KEYS = ["search", "department", "status", "priority", "assignee", "overdue", "open", "ordering"] as const;
+const FILTER_KEYS = ["search", "project", "status", "priority", "assignee", "overdue", "open", "ordering"] as const;
 
 function readView(): View {
   try {
@@ -33,7 +33,7 @@ export function TasksPage() {
   const page = Number(params.get("page") ?? "1") || 1;
 
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) ?? ""])) as Record<(typeof FILTER_KEYS)[number], string>;
-  const departments = useQuery({ queryKey: ["departments"], queryFn: () => api.get<Department[]>("departments") });
+  const projects = useQuery({ queryKey: ["projects"], queryFn: () => api.get<Project[]>("projects") });
   const tasks = useQuery({
     queryKey: ["tasks", "list", filters, page],
     queryFn: () => api.get<Paginated<Task>>("tasks", { ...filters, page, page_size: 24 }),
@@ -105,8 +105,8 @@ export function TasksPage() {
               )}
             </div>
             <Input placeholder="جستجوی عنوان…" aria-label="جستجوی عنوان" value={filters.search} onChange={(e) => setFilter("search", e.target.value)} />
-            <FilterSelect label="دپارتمان" value={filters.department} onChange={(v) => setFilter("department", v)}
-              options={departments.data?.map((d) => ({ value: String(d.id), label: d.name })) ?? []} />
+            <FilterSelect label="پروژه" value={filters.project} onChange={(v) => setFilter("project", v)}
+              options={projects.data?.map((d) => ({ value: String(d.id), label: d.name })) ?? []} />
             <FilterSelect label="وضعیت" value={filters.status} onChange={(v) => setFilter("status", v)} options={meta.data?.statuses ?? []} />
             <FilterSelect label="اولویت" value={filters.priority} onChange={(v) => setFilter("priority", v)} options={meta.data?.priorities ?? []} />
             <FilterSelect
@@ -165,7 +165,7 @@ export function TasksPage() {
       </div>
 
       {creating && (
-        <TaskFormModal task={null} defaultDepartmentId={filters.department ? Number(filters.department) : undefined} onClose={() => setCreating(false)} />
+        <TaskFormModal task={null} defaultProjectId={filters.project ? Number(filters.project) : undefined} onClose={() => setCreating(false)} />
       )}
     </div>
   );
@@ -178,7 +178,7 @@ function TaskTable({ tasks }: { tasks: Task[] }) {
         <thead className="bg-zinc-50 text-right text-xs text-zinc-500 dark:bg-zinc-900/50">
           <tr>
             <th className="px-4 py-3 font-medium">عنوان</th>
-            <th className="px-4 py-3 font-medium">دپارتمان</th>
+            <th className="px-4 py-3 font-medium">پروژه</th>
             <th className="px-4 py-3 font-medium">مسئول</th>
             <th className="px-4 py-3 font-medium">اولویت</th>
             <th className="px-4 py-3 font-medium">وضعیت</th>
@@ -192,7 +192,7 @@ function TaskTable({ tasks }: { tasks: Task[] }) {
               <td className="max-w-xs px-4 py-3">
                 <Link to={`/tasks/${t.id}`} className="line-clamp-1 font-medium hover:text-brand-600">{t.title}</Link>
               </td>
-              <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{t.department.name}</td>
+              <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{t.project.name}</td>
               <td className="px-4 py-3"><Assignees task={t} /></td>
               <td className="px-4 py-3"><PriorityBadge priority={t.priority} label={t.priority_label} /></td>
               <td className="px-4 py-3"><StatusBadge status={t.status} label={t.status_label} /></td>

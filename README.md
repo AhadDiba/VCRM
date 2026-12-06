@@ -1,13 +1,13 @@
 # CRM سازمانی فارسی
 
-سامانه داخلی مدیریت کار برای سازمان: کاربران و نقش‌ها، دپارتمان‌ها، تسک با دکمه «تمام شد» و تأیید یا برگشت مدیر، پیوست، اعلانات در صفحه اول، گفتگوی لحظه‌ای (اتاق گروهی و پیام خصوصی) و Audit Log. رابط کاربری کاملاً فارسی و راست‌به‌چپ است، با تاریخ شمسی و تم تاریک.
+سامانه داخلی مدیریت پروژه و کار: پروژه‌ها (نام، محل و تاریخ شروع)، تسک‌های هر پروژه با گزارش کار تاریخ‌دار و دکمه «تمام شد» و تأیید یا برگشت مدیر، ابزارها با تاریخچه تحویل و بازگشت، کالاهای تحویلی با تأیید دریافت توسط تحویل‌گیرنده، پیوست، اعلانات در صفحه اول، گفتگوی لحظه‌ای (اتاق گروهی و پیام خصوصی) و Audit Log. رابط کاربری کاملاً فارسی و راست‌به‌چپ است، با تاریخ شمسی و تم تاریک.
 
 ## نصب
 
 روی **Ubuntu 22.04 یا 24.04**، با کاربر root یا sudo:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AhadDiba/CRM/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/AhadDiba/VCRM/main/install.sh | sudo bash
 ```
 
 نصب‌کننده (به زبان انگلیسی) این پرسش‌ها را می‌پرسد:
@@ -37,7 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/AhadDiba/CRM/main/install.sh | sudo
 همه پرسش‌ها را می‌توان با متغیر داد:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AhadDiba/CRM/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/AhadDiba/VCRM/main/install.sh \
   | sudo CRM_NONINTERACTIVE=1 CRM_DOMAIN=crm.company.ir CRM_EMAIL=it@company.ir CRM_ADMIN_PASSWORD='...' bash
 ```
 

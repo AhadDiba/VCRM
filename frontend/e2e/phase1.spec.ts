@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { ADMIN, ADMIN_PASSWORD, createUser, login, logout, RUN } from "./helpers";
+import { ADMIN, ADMIN_PASSWORD, createProject, createUser, login, logout, RUN } from "./helpers";
 
 test.skip(!ADMIN_PASSWORD, "E2E_ADMIN_PASSWORD تعریف نشده است.");
 
@@ -16,12 +16,18 @@ test("صفحه ورود راست‌به‌چپ است و رمز اشتباه پ�
   await expect(page.getByRole("alert")).toHaveText("نام کاربری یا رمز عبور اشتباه است.");
 });
 
-test("مدیر کاربر می‌سازد و کاربر جدید فقط دپارتمان خودش را می‌بیند", async ({ page }) => {
+test("مدیر کاربر می‌سازد و کاربر جدید فقط پروژه خودش را می‌بیند", async ({ page }) => {
   const username = `e2e.${RUN}`;
   const password = "E2e-Strong-Pass-1";
+  const mine = `برج آزمون ${RUN}`;
+  const other = `مجتمع دیگر ${RUN}`;
   await login(page, ADMIN, ADMIN_PASSWORD);
+  await createProject(page, mine, `تهران، ونک، پلاک ${RUN}`);
+  await createProject(page, other);
+  // مشخصات پروژه روی کارت دیده می‌شود
+  await expect(page.getByText(`تهران، ونک، پلاک ${RUN}`)).toBeVisible();
 
-  await createUser(page, { username, password, first: "سارا", last: "آزمون", department: "مالی" });
+  await createUser(page, { username, password, first: "سارا", last: "آزمون", project: mine });
   await expect(page.getByRole("cell", { name: username })).toBeVisible();
 
   // تاریخ ایجاد شمسی و با ارقام فارسی است (مثلاً ۱۴۰۵/۰۹/۱۰)
@@ -31,8 +37,8 @@ test("مدیر کاربر می‌سازد و کاربر جدید فقط دپار
   await logout(page);
   await login(page, username, password);
   const nav = page.getByRole("navigation", { name: "منوی اصلی" });
-  await expect(nav.getByRole("link", { name: "مالی" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "انبار" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: mine })).toBeVisible();
+  await expect(nav.getByRole("link", { name: other })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "کاربران" })).toHaveCount(0);
 
   // دسترسی مستقیم به صفحه مدیریت برای کاربر عادی ممنوع است

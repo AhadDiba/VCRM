@@ -92,23 +92,23 @@ class RolePermission(models.Model):
 
 
 class UserRole(TimeStampedModel):
-    """انتساب نقش به کاربر. department خالی = نقش سراسری؛ مقدار داشته باشد = محدود به همان دپارتمان."""
+    """انتساب نقش به کاربر. project خالی = نقش سراسری؛ مقدار داشته باشد = محدود به همان پروژه."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="role_assignments")
     role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="assignments")
-    department = models.ForeignKey(
-        "departments.Department", on_delete=models.CASCADE, null=True, blank=True, related_name="role_assignments"
+    project = models.ForeignKey(
+        "projects.Project", on_delete=models.CASCADE, null=True, blank=True, related_name="role_assignments"
     )
 
     class Meta:
         db_table = "user_roles"
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "role", "department"], name="user_role_scoped_unique"
+                fields=["user", "role", "project"], name="user_role_scoped_unique"
             ),
             models.UniqueConstraint(
                 fields=["user", "role"],
-                condition=models.Q(department__isnull=True),
+                condition=models.Q(project__isnull=True),
                 name="user_role_global_unique",
             ),
         ]

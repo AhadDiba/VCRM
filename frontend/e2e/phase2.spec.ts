@@ -3,7 +3,9 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { ADMIN, ADMIN_PASSWORD, createUser, login, logout, RUN } from "./helpers";
+import { formatDayLong, todayIso } from "../src/lib/date";
+
+import { ADMIN, ADMIN_PASSWORD, createProject, createUser, login, logout, RUN } from "./helpers";
 
 test.skip(!ADMIN_PASSWORD, "E2E_ADMIN_PASSWORD تعریف نشده است.");
 
@@ -17,14 +19,16 @@ test("چرخه کامل تسک: ایجاد، شروع، گزارش با پیوس
   const last = `کارگر ${RUN}`;
 
   // مدیر: کاربر و تسک
+  const project = `پروژه تسک ${RUN}`;
   await login(page, ADMIN, ADMIN_PASSWORD);
-  await createUser(page, { username, password, first: "کاوه", last, department: "مالی" });
+  await createProject(page, project);
+  await createUser(page, { username, password, first: "کاوه", last, project });
   await page.getByRole("navigation", { name: "منوی اصلی" }).getByRole("link", { name: "تسک‌ها" }).click();
   await page.getByRole("button", { name: "تسک جدید" }).click();
   const form = page.getByRole("dialog", { name: "تسک جدید" });
   await form.getByLabel("عنوان", { exact: true }).fill(title);
   await form.getByLabel("توضیحات").fill("همه فاکتورهای ماه با صورت‌حساب بانک تطبیق داده شود.");
-  await form.getByLabel("دپارتمان", { exact: true }).selectOption({ label: "مالی" });
+  await form.getByLabel("پروژه", { exact: true }).selectOption({ label: project });
   await form.getByLabel("اولویت").selectOption({ label: "فوری" });
   await form.getByLabel("افراد مشخص").check();
   await form.getByLabel(`کاوه ${last}`).check();
@@ -47,6 +51,10 @@ test("چرخه کامل تسک: ایجاد، شروع، گزارش با پیوس
   await expect(page.getByText("receipt.pdf")).toBeVisible();
   await page.getByRole("button", { name: "ثبت گزارش" }).click();
   await expect(page.getByText("۴۰ فاکتور از ۶۰ فاکتور تطبیق داده شد.")).toBeVisible();
+  // هر گزارش نام گزارش‌دهنده و تاریخ کار را دارد
+  const report = page.getByRole("listitem").filter({ hasText: "۴۰ فاکتور از ۶۰" });
+  await expect(report).toContainText(`کاوه ${last}`);
+  await expect(report).toContainText(`گزارش کار ${formatDayLong(todayIso())}`);
   const download = page.getByRole("link", { name: /receipt\.pdf/ }).first();
   await expect(download).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);

@@ -21,10 +21,12 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.core",
     "apps.accounts",
-    "apps.departments",
+    "apps.projects",
     "apps.announcements",
     "apps.tasks",
     "apps.chat",
+    "apps.tools",
+    "apps.deliveries",
     "apps.audit",
     "apps.reports",
 ]

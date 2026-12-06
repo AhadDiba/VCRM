@@ -7,27 +7,29 @@ import {
 } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError, errorMessage, type FieldErrors, type Paginated } from "@/lib/api";
-import { formatNumber, toEnDigits } from "@/lib/digits";
-import type { Department, Member, UserRow } from "@/lib/types";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
+import { formatDayLong, todayIso } from "@/lib/date";
+import { formatNumber } from "@/lib/digits";
+import type { Project, Member, UserRow } from "@/lib/types";
 
-export function DepartmentsAdminPage() {
-  const [editing, setEditing] = useState<Department | "new" | null>(null);
-  const [membersOf, setMembersOf] = useState<Department | null>(null);
-  const list = useQuery({ queryKey: ["departments"], queryFn: () => api.get<Department[]>("departments") });
+export function ProjectsAdminPage() {
+  const [editing, setEditing] = useState<Project | "new" | null>(null);
+  const [membersOf, setMembersOf] = useState<Project | null>(null);
+  const list = useQuery({ queryKey: ["projects"], queryFn: () => api.get<Project[]>("projects") });
 
   return (
     <div>
-      <PageHeader title="دپارتمان‌ها" actions={<Button onClick={() => setEditing("new")}>دپارتمان جدید</Button>} />
+      <PageHeader title="پروژه‌ها" actions={<Button onClick={() => setEditing("new")}>پروژه جدید</Button>} />
       {list.isLoading && <Skeleton className="h-40" />}
       {list.error && <ErrorState message={errorMessage(list.error)} onRetry={() => list.refetch()} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.data?.map((d) => (
           <Card key={d.id} className="flex flex-col p-5">
             <div className="flex items-start justify-between">
-              <Link to={`/departments/${d.id}`} className="font-semibold hover:text-brand-600">{d.name}</Link>
+              <Link to={`/projects/${d.id}`} className="font-semibold hover:text-brand-600">{d.name}</Link>
               {!d.is_active && <Badge tone="red">غیرفعال</Badge>}
             </div>
-            <p className="mt-1 ltr text-xs text-zinc-400">{d.code}</p>
+            <ProjectMeta project={d} />
             <p className="mt-3 flex-1 text-sm text-zinc-600 dark:text-zinc-400">{d.description || "بدون توضیحات"}</p>
             <p className="mt-3 text-sm text-zinc-500">{formatNumber(d.member_count)} عضو فعال</p>
             <div className="mt-4 flex gap-2">
@@ -37,32 +39,32 @@ export function DepartmentsAdminPage() {
           </Card>
         ))}
       </div>
-      {editing && <DepartmentForm department={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
-      {membersOf && <MembersModal department={membersOf} onClose={() => setMembersOf(null)} />}
+      {editing && <ProjectForm project={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {membersOf && <MembersModal project={membersOf} onClose={() => setMembersOf(null)} />}
     </div>
   );
 }
 
-function DepartmentForm({ department, onClose }: { department: Department | null; onClose: () => void }) {
+function ProjectForm({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const toast = useToast();
   const qc = useQueryClient();
-  const [form, setForm] = useState({
-    code: department?.code ?? "",
-    name: department?.name ?? "",
-    description: department?.description ?? "",
-    sort_order: String(department?.sort_order ?? 0),
-    is_active: department?.is_active ?? true,
+  const [form, setForm] = useState<{ name: string; location: string; start_date: string | null; description: string; is_active: boolean }>({
+    name: project?.name ?? "",
+    location: project?.location ?? "",
+    start_date: project?.start_date ?? todayIso(),
+    description: project?.description ?? "",
+    is_active: project?.is_active ?? true,
   });
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const save = useMutation({
     mutationFn: () => {
-      const body = { ...form, sort_order: Number(toEnDigits(form.sort_order)) || 0 };
-      return department ? api.patch(`departments/${department.id}`, body) : api.post("departments", body);
+      const body = form;
+      return project ? api.patch(`projects/${project.id}`, body) : api.post("projects", body);
     },
     onSuccess: () => {
-      toast.success("دپارتمان ذخیره شد.");
-      qc.invalidateQueries({ queryKey: ["departments"] });
+      toast.success("پروژه ذخیره شد.");
+      qc.invalidateQueries({ queryKey: ["projects"] });
       qc.invalidateQueries({ queryKey: ["auth", "me"] });
       onClose();
     },
@@ -75,8 +77,9 @@ function DepartmentForm({ department, onClose }: { department: Department | null
   function submit(e: FormEvent) {
     e.preventDefault();
     const local: FieldErrors = {};
-    if (!form.name.trim()) local.name = ["نام الزامی است."];
-    if (!/^[a-z0-9-_]+$/.test(form.code)) local.code = ["کد فقط حروف کوچک انگلیسی، عدد و خط تیره باشد."];
+    if (!form.name.trim()) local.name = ["نام پروژه الزامی است."];
+    if (!form.location.trim()) local.location = ["محل پروژه الزامی است."];
+    if (!form.start_date) local.start_date = ["تاریخ شروع الزامی است."];
     setErrors(local);
     if (!Object.keys(local).length) save.mutate();
   }
@@ -84,30 +87,30 @@ function DepartmentForm({ department, onClose }: { department: Department | null
   return (
     <Modal
       open
-      title={department ? `ویرایش ${department.name}` : "دپارتمان جدید"}
+      title={project ? `ویرایش ${project.name}` : "پروژه جدید"}
       onClose={onClose}
-      footer={<><Button type="submit" form="dept-form" loading={save.isPending}>ذخیره</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}
+      footer={<><Button type="submit" form="project-form" loading={save.isPending}>ذخیره</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}
     >
-      <form id="dept-form" onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="نام" error={errors.name}>
+      <form id="project-form" onSubmit={submit} className="space-y-4" noValidate>
+        <Field label="نام پروژه" error={errors.name}>
           {(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}
         </Field>
-        <Field label="کد" error={errors.code} hint="شناسه انگلیسی ثابت، مثلاً support">
-          {(id) => <Input id={id} dir="ltr" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })} />}
+        <Field label="محل پروژه" error={errors.location} hint="شهر و آدرس محل اجرای پروژه">
+          {(id) => <Input id={id} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />}
         </Field>
-        <Field label="توضیحات" error={errors.description}>
+        <Field label="تاریخ شروع پروژه" error={errors.start_date}>
+          {(id) => <JalaliDateInput id={id} label="تاریخ شروع پروژه" value={form.start_date} invalid={!!errors.start_date} onChange={(v) => setForm({ ...form, start_date: v })} />}
+        </Field>
+        <Field label="توضیحات (اختیاری)" error={errors.description}>
           {(id) => <Textarea id={id} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />}
         </Field>
-        <Field label="ترتیب نمایش" error={errors.sort_order}>
-          {(id) => <Input id={id} inputMode="numeric" className="w-28" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />}
-        </Field>
-        {department && <Checkbox label="دپارتمان فعال است" checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} />}
+        {project && <Checkbox label="پروژه فعال است" checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} />}
       </form>
     </Modal>
   );
 }
 
-function MembersModal({ department, onClose }: { department: Department; onClose: () => void }) {
+function MembersModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const toast = useToast();
   const qc = useQueryClient();
   const [selected, setSelected] = useState<number[] | null>(null);
@@ -118,17 +121,17 @@ function MembersModal({ department, onClose }: { department: Department; onClose
     queryFn: () => api.get<Paginated<UserRow>>("users", { is_active: "true", page_size: 100 }),
   });
   const members = useQuery({
-    queryKey: ["department", String(department.id), "members"],
-    queryFn: () => api.get<Member[]>(`departments/${department.id}/members`),
+    queryKey: ["project", String(project.id), "members"],
+    queryFn: () => api.get<Member[]>(`projects/${project.id}/members`),
   });
   const current = selected ?? members.data?.map((m) => m.id) ?? [];
 
   const save = useMutation({
-    mutationFn: () => api.put(`departments/${department.id}/members`, { user_ids: current }),
+    mutationFn: () => api.put(`projects/${project.id}/members`, { user_ids: current }),
     onSuccess: () => {
-      toast.success("اعضای دپارتمان به‌روز شد.");
-      qc.invalidateQueries({ queryKey: ["departments"] });
-      qc.invalidateQueries({ queryKey: ["department"] });
+      toast.success("اعضای پروژه به‌روز شد.");
+      qc.invalidateQueries({ queryKey: ["projects"] });
+      qc.invalidateQueries({ queryKey: ["project"] });
       qc.invalidateQueries({ queryKey: ["users"] });
       onClose();
     },
@@ -141,7 +144,7 @@ function MembersModal({ department, onClose }: { department: Department; onClose
     <Modal
       open
       size="lg"
-      title={`اعضای ${department.name}`}
+      title={`اعضای ${project.name}`}
       onClose={onClose}
       footer={<><Button loading={save.isPending} disabled={!members.data} onClick={() => save.mutate()}>ذخیره اعضا</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}
     >
@@ -161,5 +164,14 @@ function MembersModal({ department, onClose }: { department: Department; onClose
         ))}
       </div>
     </Modal>
+  );
+}
+
+export function ProjectMeta({ project }: { project: Pick<Project, "location" | "start_date"> }) {
+  return (
+    <dl className="mt-2 space-y-1 text-sm text-zinc-500">
+      <div className="flex gap-1.5"><dt className="shrink-0">محل:</dt><dd className="text-zinc-700 dark:text-zinc-300">{project.location}</dd></div>
+      <div className="flex gap-1.5"><dt className="shrink-0">شروع:</dt><dd className="text-zinc-700 dark:text-zinc-300">{formatDayLong(project.start_date)}</dd></div>
+    </dl>
   );
 }

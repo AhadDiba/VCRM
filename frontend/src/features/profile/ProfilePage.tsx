@@ -43,7 +43,7 @@ export function ProfilePage() {
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div><dt className="text-zinc-500">نام</dt><dd className="mt-1 font-medium">{me.full_name}</dd></div>
           <div><dt className="text-zinc-500">نام کاربری</dt><dd className="ltr mt-1 font-medium">{me.username}</dd></div>
-          <div><dt className="text-zinc-500">دپارتمان‌ها</dt><dd className="mt-1 flex flex-wrap gap-1">{me.departments.length ? me.departments.map((d) => <Badge key={d.id}>{d.name}</Badge>) : "—"}</dd></div>
+          <div><dt className="text-zinc-500">پروژه‌ها</dt><dd className="mt-1 flex flex-wrap gap-1">{me.projects.length ? me.projects.map((d) => <Badge key={d.id}>{d.name}</Badge>) : "—"}</dd></div>
           <div><dt className="text-zinc-500">آخرین ورود</dt><dd className="mt-1">{formatDateTime(me.last_login)}</dd></div>
         </dl>
       </Card>

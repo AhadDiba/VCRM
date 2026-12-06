@@ -10,8 +10,8 @@ from rest_framework.views import APIView
 from apps.accounts.access import require
 from apps.core.errors import DomainError, NotFoundError
 from apps.core.pagination import StandardPagination
-from apps.departments.models import Department
-from apps.departments.selectors import departments_visible_to
+from apps.projects.models import Project
+from apps.projects.selectors import projects_visible_to
 
 from . import services
 from .models import Task, TaskAttachment, TaskReport, TaskStatusHistory
@@ -20,6 +20,10 @@ from .selectors import OPEN_STATUSES, overdue_q, responsible_for, tasks_visible_
 STATUS_LABELS = dict(Task.Status.choices)
 
 # ---------------------------------------------------------------- Serializers
+
+
+def _iso(value):
+    return value.isoformat() if hasattr(value, "isoformat") else value
 
 
 class PersonSerializer(serializers.Serializer):
@@ -45,7 +49,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = TaskReport
-        fields = ["id", "body", "author", "created_at", "attachments"]
+        fields = ["id", "body", "work_date", "author", "created_at", "attachments"]
 
 
 class HistorySerializer(serializers.ModelSerializer):
@@ -67,7 +71,7 @@ class HistorySerializer(serializers.ModelSerializer):
 class TaskSerializer(serializers.ModelSerializer):
     """داده کارت و جدول. انتظار دارد QuerySet از with_card_data آمده باشد."""
 
-    department = serializers.SerializerMethodField()
+    project = serializers.SerializerMethodField()
     assignees = serializers.SerializerMethodField()
     created_by = PersonSerializer(read_only=True)
     approved_by = PersonSerializer(read_only=True, allow_null=True)
@@ -81,14 +85,14 @@ class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = [
-            "id", "title", "description", "department", "assignment_type", "assignees", "priority",
+            "id", "title", "description", "project", "assignment_type", "assignees", "priority",
             "priority_label", "status", "status_label", "due_at", "is_overdue", "progress", "created_by",
             "approved_by", "approved_at", "report_count", "attachment_count", "last_report",
             "created_at", "updated_at",
         ]
 
-    def get_department(self, obj):
-        return {"id": obj.department_id, "name": obj.department.name}
+    def get_project(self, obj):
+        return {"id": obj.project_id, "name": obj.project.name}
 
     def get_assignees(self, obj):
         return [{"id": link.user_id, "full_name": link.user.full_name} for link in obj.assignee_links.all()]
@@ -102,7 +106,10 @@ class TaskSerializer(serializers.ModelSerializer):
         if not getattr(obj, "last_report_body", None):
             return None
         author = f"{obj.last_report_author_first} {obj.last_report_author_last}".strip()
-        return {"body": obj.last_report_body[:200], "author_name": author, "created_at": obj.last_report_at}
+        return {
+            "body": obj.last_report_body[:200], "author_name": author,
+            "work_date": _iso(obj.last_report_work_date), "created_at": obj.last_report_at,
+        }
 
 
 class TaskDetailSerializer(TaskSerializer):
@@ -129,7 +136,7 @@ class TaskDetailSerializer(TaskSerializer):
 class TaskWriteSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200)
     description = serializers.CharField(allow_blank=True, required=False, default="")
-    department_id = serializers.IntegerField()
+    project_id = serializers.IntegerField()
     assignment_type = serializers.ChoiceField(choices=Task.AssignmentType.choices)
     assignee_ids = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
     priority = serializers.ChoiceField(choices=Task.Priority.choices, required=False, default=Task.Priority.MEDIUM)
@@ -161,6 +168,7 @@ class ProgressSerializer(serializers.Serializer):
 
 class ReportWriteSerializer(serializers.Serializer):
     body = serializers.CharField(allow_blank=True, max_length=10000)
+    work_date = serializers.DateField(required=False, allow_null=True, default=None)
 
 
 # ---------------------------------------------------------------- Helpers
@@ -198,8 +206,8 @@ ORDERINGS = {
 
 
 def filter_tasks(qs, params, user):
-    if dept := _int(params.get("department")):
-        qs = qs.filter(department_id=dept)
+    if project := _int(params.get("project")):
+        qs = qs.filter(project_id=project)
     if statuses := [s for s in params.get("status", "").split(",") if s in Task.Status.values]:
         qs = qs.filter(status__in=statuses)
     if params.get("open") in ("true", "1"):
@@ -253,10 +261,10 @@ class TaskListCreateView(APIView):
         ser = TaskWriteSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         data = dict(ser.validated_data)
-        department = Department.objects.filter(pk=data.pop("department_id")).first()
-        if department is None or not departments_visible_to(request.user).filter(pk=department.pk).exists():
-            raise DomainError("دپارتمان انتخاب‌شده وجود ندارد.", fields={"department_id": ["دپارتمان نامعتبر است."]})
-        task = services.create_task(actor=request.user, request=request._request, department=department, **data)
+        project = Project.objects.filter(pk=data.pop("project_id")).first()
+        if project is None or not projects_visible_to(request.user).filter(pk=project.pk).exists():
+            raise DomainError("پروژه انتخاب‌شده وجود ندارد.", fields={"project_id": ["پروژه نامعتبر است."]})
+        task = services.create_task(actor=request.user, request=request._request, project=project, **data)
         return Response(_detail(request, task.pk), status=status.HTTP_201_CREATED)
 
 
@@ -362,7 +370,10 @@ class TaskReportsView(APIView):
         task = _visible_task(request, pk)
         ser = ReportWriteSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        report = services.add_report(actor=request.user, request=request._request, task=task, body=ser.validated_data["body"])
+        report = services.add_report(
+            actor=request.user, request=request._request, task=task,
+            body=ser.validated_data["body"], work_date=ser.validated_data["work_date"],
+        )
         return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)
 
 

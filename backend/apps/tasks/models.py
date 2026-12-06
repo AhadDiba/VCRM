@@ -22,12 +22,12 @@ class Task(TimeStampedModel):
         URGENT = "urgent", "فوری"
 
     class AssignmentType(models.TextChoices):
-        DEPARTMENT = "department", "کل دپارتمان"
+        PROJECT = "project", "کل پروژه"
         USERS = "users", "افراد مشخص"
 
     title = models.CharField("عنوان", max_length=200)
     description = models.TextField("توضیحات", blank=True)
-    department = models.ForeignKey("departments.Department", on_delete=models.PROTECT, related_name="tasks")
+    project = models.ForeignKey("projects.Project", on_delete=models.PROTECT, related_name="tasks")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_tasks")
     assignment_type = models.CharField("نوع تخصیص", max_length=12, choices=AssignmentType.choices)
     priority = models.CharField("اولویت", max_length=10, choices=Priority.choices, default=Priority.MEDIUM)
@@ -48,7 +48,7 @@ class Task(TimeStampedModel):
         ordering = ["-created_at", "-id"]
         indexes = [
             models.Index(fields=["status", "due_at"], name="task_status_due_idx"),
-            models.Index(fields=["department", "status"], name="task_dept_status_idx"),
+            models.Index(fields=["project", "status"], name="task_project_status_idx"),
         ]
         constraints = [
             models.CheckConstraint(condition=Q(progress__lte=100), name="task_progress_max_100"),
@@ -91,6 +91,7 @@ class TaskReport(AppendOnlyModel):
     task = models.ForeignKey(Task, on_delete=models.PROTECT, related_name="reports")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="task_reports")
     body = models.TextField("متن گزارش")
+    work_date = models.DateField("تاریخ کار")
     created_at = models.DateTimeField("زمان ثبت", auto_now_add=True)
 
     class Meta:

@@ -1,10 +1,11 @@
+from datetime import date
+
 import pytest
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User, UserRole
 from apps.accounts.rbac import STANDARD, SUPER_ADMIN
 from apps.accounts.services import sync_rbac
-from apps.departments.services import seed_default_departments
 
 PASSWORD = "Str0ng-Passw0rd!"
 
@@ -12,7 +13,6 @@ PASSWORD = "Str0ng-Passw0rd!"
 @pytest.fixture(autouse=True)
 def _rbac(db):
     sync_rbac()
-    seed_default_departments()
 
 
 @pytest.fixture(autouse=True)
@@ -24,14 +24,14 @@ def _clear_cache():
     cache.clear()
 
 
-def make_user(username: str, role: str = STANDARD, departments=(), **extra) -> User:
+def make_user(username: str, role: str = STANDARD, projects=(), **extra) -> User:
     user = User.objects.create_user(
         username=username, password=PASSWORD, first_name=extra.pop("first_name", "نام"),
         last_name=extra.pop("last_name", "خانوادگی"), **extra,
     )
     UserRole.objects.create(user=user, role=Role.objects.get(code=role))
-    for dept in departments:
-        user.department_links.create(department=dept)
+    for project in projects:
+        user.project_links.create(project=project)
     return user
 
 
@@ -42,21 +42,21 @@ def admin_user(db):
 
 @pytest.fixture
 def finance(db):
-    from apps.departments.models import Department
+    from apps.projects.models import Project
 
-    return Department.objects.get(code="finance")
+    return Project.objects.create(name="برج آفتاب", location="تهران، ونک", start_date=date(2026, 3, 21))
 
 
 @pytest.fixture
 def sales(db):
-    from apps.departments.models import Department
+    from apps.projects.models import Project
 
-    return Department.objects.get(code="sales")
+    return Project.objects.create(name="مجتمع نگین", location="کرج، گوهردشت", start_date=date(2026, 6, 1))
 
 
 @pytest.fixture
 def standard_user(db, finance):
-    return make_user("ali", departments=[finance], first_name="علی", last_name="رضایی")
+    return make_user("ali", projects=[finance], first_name="علی", last_name="رضایی")
 
 
 @pytest.fixture

@@ -1,8 +1,7 @@
 export type Theme = "light" | "dark" | "system";
 
-export interface DepartmentBrief {
+export interface ProjectBrief {
   id: number;
-  code: string;
   name: string;
 }
 
@@ -13,7 +12,7 @@ export interface Me {
   last_name: string;
   full_name: string;
   theme: Theme;
-  departments: DepartmentBrief[];
+  projects: ProjectBrief[];
   permissions: Record<string, number[] | "all">;
   is_super_admin: boolean;
   last_login: string | null;
@@ -26,19 +25,20 @@ export interface UserRow {
   last_name: string;
   full_name: string;
   is_active: boolean;
-  departments: DepartmentBrief[];
+  projects: ProjectBrief[];
   is_super_admin: boolean;
   created_at: string;
   last_login: string | null;
 }
 
-export interface Department {
+export interface Project {
   id: number;
-  code: string;
   name: string;
+  location: string;
+  /** YYYY-MM-DD (میلادی) */
+  start_date: string;
   description: string;
   is_active: boolean;
-  sort_order: number;
   member_count: number;
   created_at: string;
 }
@@ -88,11 +88,11 @@ export interface ActivityEntry {
 export interface Dashboard {
   role: "admin" | "user";
   announcements: Announcement[];
-  departments: Department[];
+  projects: Project[];
   stats?: {
     users_total: number;
     users_active: number;
-    departments_total: number;
+    projects_total: number;
     announcements_active: number;
   };
   recent_activity?: AuditEntry[];
@@ -103,7 +103,7 @@ export interface Dashboard {
 
 export type TaskStatus = "new" | "in_progress" | "done_by_user" | "approved" | "returned";
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
-export type AssignmentType = "department" | "users";
+export type AssignmentType = "project" | "users";
 
 export interface Person {
   id: number;
@@ -114,7 +114,7 @@ export interface Task {
   id: number;
   title: string;
   description: string;
-  department: { id: number; name: string };
+  project: { id: number; name: string };
   assignment_type: AssignmentType;
   assignees: Person[];
   priority: TaskPriority;
@@ -129,7 +129,7 @@ export interface Task {
   approved_at: string | null;
   report_count: number;
   attachment_count: number;
-  last_report: { body: string; author_name: string; created_at: string } | null;
+  last_report: { body: string; author_name: string; work_date: string | null; created_at: string } | null;
   created_at: string;
   updated_at: string;
 }
@@ -159,6 +159,8 @@ export interface TaskAttachment {
 export interface TaskReport {
   id: number;
   body: string;
+  /** تاریخ انجام کار، YYYY-MM-DD */
+  work_date: string;
   author: Person;
   created_at: string;
   attachments: TaskAttachment[];
@@ -232,4 +234,59 @@ export interface ChatRoomDetail {
 export interface ChatMessagesPage {
   results: ChatMessage[];
   has_more: boolean;
+}
+
+// ---------------------------------------------------------------- ابزار
+
+export interface ToolCurrent {
+  handover_id: number;
+  holder: Person;
+  project: ProjectBrief;
+  handed_on: string;
+}
+
+export interface Tool {
+  id: number;
+  name: string;
+  serial: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  current: ToolCurrent | null;
+}
+
+export interface ToolHandover {
+  id: number;
+  tool: { id: number; name: string; serial: string };
+  holder: Person;
+  project: ProjectBrief;
+  handed_on: string;
+  handed_by: Person;
+  note: string;
+  returned_on: string | null;
+  returned_by: Person | null;
+  return_note: string;
+  created_at: string;
+}
+
+// ---------------------------------------------------------------- کالاهای تحویلی
+
+export type DeliveryStatus = "pending" | "confirmed" | "rejected";
+
+export interface Delivery {
+  id: number;
+  item_name: string;
+  quantity: number;
+  unit: string;
+  description: string;
+  recipient: Person;
+  project: ProjectBrief | null;
+  delivered_on: string;
+  delivered_by: Person;
+  status: DeliveryStatus;
+  status_label: string;
+  responded_at: string | null;
+  response_note: string;
+  created_at: string;
+  updated_at: string;
 }

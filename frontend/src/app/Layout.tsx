@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import logoMark from "@/assets/logo-mark.png";
 import { Modal } from "@/components/ui";
 import { useChatUnread } from "@/features/chat/ChatPage";
+import { usePendingDeliveries } from "@/features/deliveries/shared";
 import { api } from "@/lib/api";
 
 import { cn } from "@/lib/cn";
@@ -36,7 +37,7 @@ const MAIN_NAV: NavItem[] = [
 
 const ADMIN_NAV: NavItem[] = [
   { to: "/admin/users", label: "کاربران", icon: icon("M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6"), perm: "user.manage" },
-  { to: "/admin/departments", label: "دپارتمان‌ها", icon: icon("M4 20V8l8-4 8 4v12M9 20v-6h6v6"), perm: "department.manage" },
+  { to: "/admin/projects", label: "پروژه‌ها", icon: icon("M4 20V8l8-4 8 4v12M9 20v-6h6v6"), perm: "project.manage" },
   { to: "/admin/announcements", label: "اعلانات عمومی", icon: icon("M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6"), perm: "announcement.manage" },
   { to: "/admin/audit", label: "گزارش رویدادها", icon: icon("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"), perm: "audit.view" },
 ];
@@ -55,6 +56,7 @@ export function Layout() {
     enabled: !!me && isManager,
     refetchInterval: 60_000,
   }).data?.count ?? 0;
+  const pendingDeliveries = usePendingDeliveries(!!me).data?.count ?? 0;
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("crm-sidebar") === "1");
   const [mobileOpen, setMobileOpen] = useState(false);
   if (!me) return null;
@@ -66,8 +68,8 @@ export function Layout() {
     });
   };
 
-  const departmentNav: NavItem[] = me.departments.map((d) => ({
-    to: `/departments/${d.id}`,
+  const projectNav: NavItem[] = me.projects.map((d) => ({
+    to: `/projects/${d.id}`,
     label: d.name,
     icon: icon("M4 6h16M4 12h16M4 18h10"),
   }));
@@ -82,10 +84,12 @@ export function Layout() {
         items={[
           ...MAIN_NAV.filter((i) => !i.perm || can(i.perm)).map((i) => (i.to === "/tasks" ? { ...i, badge: awaiting } : i)),
           ...(chatEnabled ? [{ to: "/chat", label: "پیام‌ها", icon: icon("M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"), badge: unread }] : []),
+          { to: "/tools", label: can("tool.manage") ? "ابزار" : "ابزارهای من", icon: icon("M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z") },
+          { to: "/deliveries", label: "کالاهای تحویلی", icon: icon("M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"), badge: pendingDeliveries },
         ]}
         collapsed={collapsed} onNavigate={() => setMobileOpen(false)} />
-      {departmentNav.length > 0 && (
-        <NavGroup title="دپارتمان‌های من" items={departmentNav} collapsed={collapsed} onNavigate={() => setMobileOpen(false)} />
+      {projectNav.length > 0 && (
+        <NavGroup title="پروژه‌های من" items={projectNav} collapsed={collapsed} onNavigate={() => setMobileOpen(false)} />
       )}
       {ADMIN_NAV.some((i) => !i.perm || can(i.perm)) && (
         <NavGroup

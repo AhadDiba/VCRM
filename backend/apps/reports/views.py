@@ -1,4 +1,4 @@
-"""داشبورد: کاربران، دپارتمان‌ها، اعلان‌ها، رویدادها و شاخص‌های تسک. پیام‌ها در مرحله ۳ اضافه می‌شوند."""
+"""داشبورد: کاربران، پروژه‌ها، اعلان‌ها، رویدادها و شاخص‌های تسک. پیام‌ها در مرحله ۳ اضافه می‌شوند."""
 
 from django.db.models import Count, F
 from rest_framework.permissions import IsAuthenticated
@@ -11,8 +11,8 @@ from apps.announcements.models import Announcement
 from apps.announcements.views import AnnouncementSerializer
 from apps.audit.models import AuditLog
 from apps.audit.views import AuditLogSerializer
-from apps.departments.selectors import departments_visible_to
-from apps.departments.views import DepartmentSerializer
+from apps.projects.selectors import projects_visible_to
+from apps.projects.views import ProjectSerializer
 from apps.tasks.models import Task
 from apps.tasks.selectors import overdue_q, responsible_for, tasks_visible_to, with_card_data
 from apps.tasks.views import TaskSerializer
@@ -49,7 +49,7 @@ class DashboardView(APIView):
         data = {
             "role": "admin" if grants.is_super_admin else "user",
             "announcements": AnnouncementSerializer(announcements, many=True).data,
-            "departments": DepartmentSerializer(departments_visible_to(request.user), many=True).data,
+            "projects": ProjectSerializer(projects_visible_to(request.user), many=True).data,
         }
         if grants.has_any_scope("task.view"):
             data["tasks"] = task_summary(request.user, grants)
@@ -57,7 +57,7 @@ class DashboardView(APIView):
             data["stats"] = {
                 "users_total": User.objects.count(),
                 "users_active": User.objects.filter(is_active=True).count(),
-                "departments_total": departments_visible_to(request.user).count(),
+                "projects_total": projects_visible_to(request.user).count(),
                 "announcements_active": Announcement.objects.active().count(),
             }
         if grants.has("audit.view"):

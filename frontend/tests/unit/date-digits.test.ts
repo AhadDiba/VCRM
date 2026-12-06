@@ -1,4 +1,4 @@
-import { daysInJalaliMonth, formatDate, jalaliPartsToIso, toJalaliParts } from "@/lib/date";
+import { daysInJalaliMonth, formatDate, jalaliPartsToIso, toJalaliParts, formatDay, formatDayLong, jalaliToIsoDay, isoDayToJalali } from "@/lib/date";
 import { toEnDigits, toFaDigits } from "@/lib/digits";
 
 describe("ارقام", () => {
@@ -27,5 +27,19 @@ describe("تقویم شمسی", () => {
     expect(daysInJalaliMonth(1405, 1)).toBe(31);
     expect(daysInJalaliMonth(1405, 7)).toBe(30);
     expect([29, 30]).toContain(daysInJalaliMonth(1405, 12));
+  });
+});
+
+describe("تاریخ بدون ساعت", () => {
+  it("YYYY-MM-DD را بدون جابه‌جایی روز به شمسی نشان می‌دهد", () => {
+    expect(formatDay("2026-03-21")).toBe("۱۴۰۵/۰۱/۰۱");
+    expect(formatDayLong("2026-12-06")).toBe("۱۵ آذر ۱۴۰۵");
+    expect(formatDay(null)).toBe("—");
+  });
+
+  it("شمسی را به میلادی و برعکس تبدیل می‌کند و روز نامعتبر را رد می‌کند", () => {
+    expect(jalaliToIsoDay(1405, 1, 1)).toBe("2026-03-21");
+    expect(isoDayToJalali("2026-12-06")).toEqual({ year: 1405, month: 9, day: 15 });
+    expect(jalaliToIsoDay(1405, 7, 31)).toBeNull();
   });
 });

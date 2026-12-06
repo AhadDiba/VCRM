@@ -8,7 +8,6 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts.services import ensure_initial_super_admin, sync_rbac
 from apps.core.errors import DomainError
-from apps.departments.services import seed_default_departments
 
 
 class Command(BaseCommand):
@@ -17,9 +16,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         sync_rbac()
         self.stdout.write("نقش‌ها و مجوزها همگام شدند.")
-        created = seed_default_departments()
-        if created:
-            self.stdout.write(f"{created} دپارتمان پیش‌فرض ساخته شد.")
         username = settings.INITIAL_ADMIN_USERNAME
         password = settings.INITIAL_ADMIN_PASSWORD
         try:

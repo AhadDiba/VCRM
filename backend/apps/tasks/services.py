@@ -12,7 +12,7 @@ from apps.accounts.access import get_grants, is_super_admin
 from apps.accounts.models import User
 from apps.audit.services import Actions, log_action
 from apps.core.errors import DomainError, PermissionDeniedError
-from apps.departments.models import Department, UserDepartment
+from apps.projects.models import Project, UserProject
 
 from . import files, signals
 from .models import Task, TaskAssignee, TaskAttachment, TaskReport, TaskStatusHistory
@@ -48,14 +48,14 @@ TRANSITIONS: dict[tuple[str, str], Transition] = {
 
 
 def can_work_on(user, task: Task) -> bool:
-    """مسئول تسک (با مجوز task.report) یا مدیر دپارتمان تسک."""
+    """مسئول تسک (با مجوز task.report) یا مدیر پروژه تسک."""
     if is_manager(user, task):
         return True
-    return get_grants(user).has("task.report", task.department_id) and is_responsible(user, task)
+    return get_grants(user).has("task.report", task.project_id) and is_responsible(user, task)
 
 
 def can_manage(user, task: Task) -> bool:
-    return get_grants(user).has("task.assign", task.department_id) and is_manager(user, task)
+    return get_grants(user).has("task.assign", task.project_id) and is_manager(user, task)
 
 
 def _allowed_by(user, task: Task, rule: Transition) -> bool:
@@ -73,34 +73,34 @@ def allowed_transitions(user, task: Task) -> list[str]:
 # ---------------------------------------------------------------- اعتبارسنجی
 
 
-def _check_department(actor, department: Department) -> None:
-    if not department.is_active:
-        raise DomainError("این دپارتمان غیرفعال است.", fields={"department_id": ["دپارتمان غیرفعال است."]})
+def _check_project(actor, project: Project) -> None:
+    if not project.is_active:
+        raise DomainError("این پروژه غیرفعال است.", fields={"project_id": ["پروژه غیرفعال است."]})
     grants = get_grants(actor)
-    if not (grants.has("task.create", department.pk) and grants.has("task.assign", department.pk)):
-        raise PermissionDeniedError("شما مجوز ایجاد تسک در این دپارتمان را ندارید.")
+    if not (grants.has("task.create", project.pk) and grants.has("task.assign", project.pk)):
+        raise PermissionDeniedError("شما مجوز ایجاد تسک در این پروژه را ندارید.")
 
 
-def _validate_assignees(department: Department, assignment_type: str, assignee_ids: list[int]) -> list[int]:
+def _validate_assignees(project: Project, assignment_type: str, assignee_ids: list[int]) -> list[int]:
     ids = sorted(set(assignee_ids or []))
-    if assignment_type == Task.AssignmentType.DEPARTMENT:
+    if assignment_type == Task.AssignmentType.PROJECT:
         if ids:
             raise DomainError(
-                "برای تسک دپارتمانی مسئول جداگانه انتخاب نمی‌شود.",
-                fields={"assignee_ids": ["برای تسک دپارتمانی مسئول جداگانه انتخاب نمی‌شود."]},
+                "برای تسک پروژه‌ای مسئول جداگانه انتخاب نمی‌شود.",
+                fields={"assignee_ids": ["برای تسک پروژه‌ای مسئول جداگانه انتخاب نمی‌شود."]},
             )
         return []
     if not ids:
         raise DomainError("دست‌کم یک مسئول انتخاب کنید.", fields={"assignee_ids": ["دست‌کم یک مسئول انتخاب کنید."]})
     valid = set(
-        UserDepartment.objects.filter(department=department, user_id__in=ids, user__is_active=True).values_list(
+        UserProject.objects.filter(project=project, user_id__in=ids, user__is_active=True).values_list(
             "user_id", flat=True
         )
     )
     if valid != set(ids):
         raise DomainError(
-            "مسئولان باید کاربران فعال و عضو همین دپارتمان باشند.",
-            fields={"assignee_ids": ["مسئولان باید کاربران فعال و عضو همین دپارتمان باشند."]},
+            "مسئولان باید کاربران فعال و عضو همین پروژه باشند.",
+            fields={"assignee_ids": ["مسئولان باید کاربران فعال و عضو همین پروژه باشند."]},
         )
     return ids
 
@@ -111,9 +111,9 @@ def _validate_due(due_at, *, field_changed: bool = True) -> None:
 
 
 def _current_responsible_ids(task: Task) -> list[int]:
-    if task.assignment_type == Task.AssignmentType.DEPARTMENT:
+    if task.assignment_type == Task.AssignmentType.PROJECT:
         return list(
-            UserDepartment.objects.filter(department_id=task.department_id, user__is_active=True).values_list(
+            UserProject.objects.filter(project_id=task.project_id, user__is_active=True).values_list(
                 "user_id", flat=True
             )
         )
@@ -137,20 +137,20 @@ def create_task(
     actor,
     request,
     title: str,
-    department: Department,
+    project: Project,
     assignment_type: str,
     assignee_ids: list[int] | None = None,
     description: str = "",
     priority: str = Task.Priority.MEDIUM,
     due_at=None,
 ) -> Task:
-    _check_department(actor, department)
-    ids = _validate_assignees(department, assignment_type, assignee_ids or [])
+    _check_project(actor, project)
+    ids = _validate_assignees(project, assignment_type, assignee_ids or [])
     _validate_due(due_at)
     task = Task.objects.create(
         title=title.strip(),
         description=description.strip(),
-        department=department,
+        project=project,
         created_by=actor,
         assignment_type=assignment_type,
         priority=priority,
@@ -160,7 +160,7 @@ def create_task(
     TaskStatusHistory.objects.create(task=task, from_status="", to_status=S.NEW, changed_by=actor)
     log_action(
         Actions.TASK_CREATED, actor=actor, target=task, request=request,
-        title=task.title, department_id=department.pk, assignment_type=assignment_type, assignee_ids=ids,
+        title=task.title, project_id=project.pk, assignment_type=assignment_type, assignee_ids=ids,
     )
     _send_on_commit(signals.task_assigned, task=task, user_ids=_current_responsible_ids(task), actor=actor)
     return task
@@ -191,12 +191,12 @@ def update_task(*, actor, request, task: Task, data: dict) -> Task:
         assignment_type = data.get("assignment_type", task.assignment_type)
         before = set(task.assignee_links.values_list("user_id", flat=True))
         requested = data.get("assignee_ids", list(before) if assignment_type == task.assignment_type else [])
-        ids = set(_validate_assignees(task.department, assignment_type, requested))
+        ids = set(_validate_assignees(task.project, assignment_type, requested))
         if assignment_type != task.assignment_type:
             changes["assignment_type"] = [task.assignment_type, assignment_type]
-            if assignment_type == Task.AssignmentType.DEPARTMENT:
+            if assignment_type == Task.AssignmentType.PROJECT:
                 new_assignees = [
-                    u for u in UserDepartment.objects.filter(department_id=task.department_id, user__is_active=True)
+                    u for u in UserProject.objects.filter(project_id=task.project_id, user__is_active=True)
                     .values_list("user_id", flat=True) if u not in before
                 ]
             task.assignment_type = assignment_type
@@ -210,7 +210,7 @@ def update_task(*, actor, request, task: Task, data: dict) -> Task:
         task.save()
         log_action(
             Actions.TASK_UPDATED, actor=actor, target=task, request=request,
-            department_id=task.department_id, changes=changes,
+            project_id=task.project_id, changes=changes,
         )
     if new_assignees:
         _send_on_commit(signals.task_assigned, task=task, user_ids=new_assignees, actor=actor)
@@ -224,7 +224,7 @@ def archive_task(*, actor, request, task: Task) -> None:
         raise PermissionDeniedError("فقط مدیر می‌تواند تسک را بایگانی کند.")
     task.archived_at = timezone.now()
     task.save(update_fields=["archived_at", "updated_at"])
-    log_action(Actions.TASK_ARCHIVED, actor=actor, target=task, request=request, department_id=task.department_id)
+    log_action(Actions.TASK_ARCHIVED, actor=actor, target=task, request=request, project_id=task.project_id)
 
 
 # ---------------------------------------------------------------- وضعیت و پیشرفت
@@ -252,7 +252,9 @@ def change_status(*, actor, request, task: Task, to_status: str, note: str = "",
     from_status = task.status
     created_report = None
     if report:
-        created_report = TaskReport.objects.create(task=task, author=actor, body=report)
+        created_report = TaskReport.objects.create(
+            task=task, author=actor, body=report, work_date=timezone.localdate()
+        )
     task.status = to_status
     update_fields = ["status", "updated_at"]
     if to_status == S.DONE_BY_USER:
@@ -269,7 +271,7 @@ def change_status(*, actor, request, task: Task, to_status: str, note: str = "",
     TaskStatusHistory.objects.create(task=task, from_status=from_status, to_status=to_status, changed_by=actor, note=note)
     log_action(
         Actions.TASK_STATUS_CHANGED, actor=actor, target=task, request=request,
-        department_id=task.department_id, from_status=from_status, to_status=to_status,
+        project_id=task.project_id, from_status=from_status, to_status=to_status,
     )
     _send_on_commit(
         signals.task_status_changed, task=task, from_status=from_status, to_status=to_status, actor=actor, note=note
@@ -294,7 +296,7 @@ def update_progress(*, actor, request, task: Task, progress: int) -> Task:
         task.save(update_fields=["progress", "updated_at"])
         log_action(
             Actions.TASK_PROGRESS_UPDATED, actor=actor, target=task, request=request,
-            department_id=task.department_id, progress=[previous, progress],
+            project_id=task.project_id, progress=[previous, progress],
         )
     return task
 
@@ -302,8 +304,22 @@ def update_progress(*, actor, request, task: Task, progress: int) -> Task:
 # ---------------------------------------------------------------- گزارش و پیوست
 
 
+def _check_work_date(work_date, task: Task):
+    today = timezone.localdate()
+    if work_date is None:
+        return today
+    if work_date > today:
+        raise DomainError("تاریخ کار نمی‌تواند در آینده باشد.", fields={"work_date": ["تاریخ آینده مجاز نیست."]})
+    if work_date < task.project.start_date:
+        raise DomainError(
+            "تاریخ کار نمی‌تواند پیش از تاریخ شروع پروژه باشد.",
+            fields={"work_date": ["پیش از شروع پروژه است."]},
+        )
+    return work_date
+
+
 @transaction.atomic
-def add_report(*, actor, request, task: Task, body: str) -> TaskReport:
+def add_report(*, actor, request, task: Task, body: str, work_date=None) -> TaskReport:
     """گزارش‌ها افزایشی‌اند: فقط اضافه می‌شوند و هرگز ویرایش یا حذف نمی‌شوند."""
     task = _lock(task)
     if task.status == S.APPROVED:
@@ -313,11 +329,12 @@ def add_report(*, actor, request, task: Task, body: str) -> TaskReport:
     body = (body or "").strip()
     if not body:
         raise DomainError("متن گزارش نمی‌تواند خالی باشد.", fields={"body": ["متن گزارش الزامی است."]})
-    report = TaskReport.objects.create(task=task, author=actor, body=body)
+    work_date = _check_work_date(work_date, task)
+    report = TaskReport.objects.create(task=task, author=actor, body=body, work_date=work_date)
     Task.objects.filter(pk=task.pk).update(updated_at=timezone.now())
     log_action(
         Actions.TASK_REPORTED, actor=actor, target=task, request=request,
-        department_id=task.department_id, report_id=report.pk,
+        project_id=task.project_id, report_id=report.pk,
     )
     _send_on_commit(signals.task_reported, task=task, report=report, actor=actor)
     return report
@@ -353,7 +370,7 @@ def add_attachments(*, actor, request, task: Task, uploads: list, report: TaskRe
                 )
             log_action(
                 Actions.TASK_ATTACHMENT_ADDED, actor=actor, target=task, request=request,
-                department_id=task.department_id, files=[a.original_name for a in created],
+                project_id=task.project_id, files=[a.original_name for a in created],
             )
             return created
     except Exception:
@@ -366,5 +383,5 @@ def max_upload_mb() -> int:
     return settings.FILE_UPLOAD_MAX_SIZE // (1024 * 1024)
 
 
-def assignable_users(department: Department):
-    return User.objects.filter(department_links__department=department, is_active=True).order_by("first_name", "last_name")
+def assignable_users(project: Project):
+    return User.objects.filter(project_links__project=project, is_active=True).order_by("first_name", "last_name")

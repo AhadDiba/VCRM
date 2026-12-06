@@ -146,24 +146,24 @@ def _ensure_unique_username(username: str, exclude_id: int | None = None) -> Non
         )
 
 
-def _set_user_departments(user: User, department_ids: list[int]) -> None:
-    from apps.departments.models import Department, UserDepartment
+def _set_user_projects(user: User, project_ids: list[int]) -> None:
+    from apps.projects.models import Project, UserProject
 
-    ids = set(department_ids)
-    found = set(Department.objects.filter(pk__in=ids).values_list("pk", flat=True))
+    ids = set(project_ids)
+    found = set(Project.objects.filter(pk__in=ids).values_list("pk", flat=True))
     if found != ids:
         raise DomainError(
-            "یک یا چند دپارتمان انتخاب‌شده وجود ندارد.", fields={"department_ids": ["دپارتمان نامعتبر است."]}
+            "یک یا چند پروژه انتخاب‌شده وجود ندارد.", fields={"project_ids": ["پروژه نامعتبر است."]}
         )
-    current = set(UserDepartment.objects.filter(user=user).values_list("department_id", flat=True))
-    UserDepartment.objects.filter(user=user, department_id__in=current - ids).delete()
-    UserDepartment.objects.bulk_create([UserDepartment(user=user, department_id=d) for d in ids - current])
+    current = set(UserProject.objects.filter(user=user).values_list("project_id", flat=True))
+    UserProject.objects.filter(user=user, project_id__in=current - ids).delete()
+    UserProject.objects.bulk_create([UserProject(user=user, project_id=d) for d in ids - current])
 
 
 @transaction.atomic
 def create_user(
     *, actor, request, username: str, password: str, first_name: str, last_name: str,
-    department_ids: list[int], is_active: bool = True,
+    project_ids: list[int], is_active: bool = True,
 ) -> User:
     username = username.strip()
     _ensure_unique_username(username)
@@ -174,10 +174,10 @@ def create_user(
     )
     standard = Role.objects.get(code=STANDARD)
     UserRole.objects.create(user=user, role=standard)
-    _set_user_departments(user, department_ids)
+    _set_user_projects(user, project_ids)
     log_action(
         Actions.USER_CREATED, actor=actor, target=user, request=request,
-        username=user.username, department_ids=sorted(department_ids),
+        username=user.username, project_ids=sorted(project_ids),
     )
     return user
 
@@ -197,13 +197,13 @@ def update_user(*, actor, request, user: User, data: dict) -> User:
             setattr(user, field, data[field])
     if changed:
         user.save()
-    if "department_ids" in data:
-        before = sorted(user.departments.values_list("pk", flat=True))
-        _set_user_departments(user, data["department_ids"])
-        after = sorted(set(data["department_ids"]))
+    if "project_ids" in data:
+        before = sorted(user.projects.values_list("pk", flat=True))
+        _set_user_projects(user, data["project_ids"])
+        after = sorted(set(data["project_ids"]))
         if before != after:
             log_action(
-                Actions.USER_DEPARTMENTS_SET, actor=actor, target=user, request=request, before=before, after=after
+                Actions.USER_PROJECTS_SET, actor=actor, target=user, request=request, before=before, after=after
             )
     if changed:
         log_action(Actions.USER_UPDATED, actor=actor, target=user, request=request, changes=changed)
@@ -240,7 +240,7 @@ def set_user_active(*, actor, request, user: User, active: bool) -> User:
 
 def _active_super_admin_count() -> int:
     return (
-        UserRole.objects.filter(role__code=SUPER_ADMIN, department__isnull=True, user__is_active=True)
+        UserRole.objects.filter(role__code=SUPER_ADMIN, project__isnull=True, user__is_active=True)
         .values("user_id").distinct().count()
     )
 
@@ -261,7 +261,7 @@ def _end_user_sessions(user: User) -> None:
 @transaction.atomic
 def ensure_initial_super_admin(username: str, password: str, first_name: str = "مدیر", last_name: str = "سیستم") -> User | None:
     """Super Admin اولیه را فقط وقتی هیچ مدیر کلی وجود ندارد می‌سازد. اجرای مجدد اثری ندارد."""
-    if UserRole.objects.filter(role__code=SUPER_ADMIN, department__isnull=True).exists():
+    if UserRole.objects.filter(role__code=SUPER_ADMIN, project__isnull=True).exists():
         return None
     if not username or not password:
         raise DomainError("نام کاربری و رمز عبور مدیر اولیه تعریف نشده است.")

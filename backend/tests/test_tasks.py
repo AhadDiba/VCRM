@@ -26,12 +26,12 @@ def _media(settings, tmp_path):
 
 @pytest.fixture
 def reza(finance):
-    return make_user("reza", departments=[finance], first_name="رضا", last_name="کریمی")
+    return make_user("reza", projects=[finance], first_name="رضا", last_name="کریمی")
 
 
 @pytest.fixture
 def sara(sales):
-    return make_user("sara", departments=[sales], first_name="سارا", last_name="احمدی")
+    return make_user("sara", projects=[sales], first_name="سارا", last_name="احمدی")
 
 
 def client_for(user) -> APIClient:
@@ -44,8 +44,8 @@ def future(days=3):
     return (timezone.now() + timedelta(days=days)).isoformat()
 
 
-def create(admin_client, dept, **extra):
-    payload = {"title": "بررسی فاکتورها", "department_id": dept.id, "assignment_type": "department", **extra}
+def create(admin_client, project, **extra):
+    payload = {"title": "بررسی فاکتورها", "project_id": project.id, "assignment_type": "project", **extra}
     res = admin_client.post(TASKS, payload, format="json")
     assert res.status_code == 201, res.data
     return res.data
@@ -54,33 +54,33 @@ def create(admin_client, dept, **extra):
 # ---------------------------------------------------------------- ایجاد و اعتبارسنجی
 
 
-def test_admin_creates_department_task_with_history_and_audit(admin_client, finance):
+def test_admin_creates_project_task_with_history_and_audit(admin_client, finance):
     data = create(admin_client, finance, priority="high", due_at=future())
     assert data["status"] == "new"
     assert data["status_label"] == "جدید"
-    assert data["department"]["name"] == "مالی"
+    assert data["project"]["name"] == "برج آفتاب"
     assert data["priority_label"] == "زیاد"
     task = Task.objects.get(pk=data["id"])
     assert TaskStatusHistory.objects.filter(task=task, to_status="new").count() == 1
     log = AuditLog.objects.get(action="task.created")
-    assert log.metadata["department_id"] == finance.id
+    assert log.metadata["project_id"] == finance.id
 
 
 def test_individual_task_requires_member_assignees(admin_client, finance, standard_user, sara):
-    base = {"title": "x", "department_id": finance.id, "assignment_type": "users"}
+    base = {"title": "x", "project_id": finance.id, "assignment_type": "users"}
     res = admin_client.post(TASKS, {**base, "assignee_ids": []}, format="json")
     assert res.status_code == 400 and "assignee_ids" in res.data["fields"]
     # سارا عضو فروش است، نه مالی
     res = admin_client.post(TASKS, {**base, "assignee_ids": [sara.id]}, format="json")
     assert res.status_code == 400
-    assert res.data["message"] == "مسئولان باید کاربران فعال و عضو همین دپارتمان باشند."
+    assert res.data["message"] == "مسئولان باید کاربران فعال و عضو همین پروژه باشند."
     res = admin_client.post(TASKS, {**base, "assignee_ids": [standard_user.id]}, format="json")
     assert res.status_code == 201
     assert [a["id"] for a in res.data["assignees"]] == [standard_user.id]
 
 
-def test_department_task_rejects_assignees_and_past_due(admin_client, finance, standard_user):
-    base = {"title": "x", "department_id": finance.id, "assignment_type": "department"}
+def test_project_task_rejects_assignees_and_past_due(admin_client, finance, standard_user):
+    base = {"title": "x", "project_id": finance.id, "assignment_type": "project"}
     assert admin_client.post(TASKS, {**base, "assignee_ids": [standard_user.id]}, format="json").status_code == 400
     past = (timezone.now() - timedelta(hours=1)).isoformat()
     res = admin_client.post(TASKS, {**base, "due_at": past}, format="json")
@@ -88,7 +88,7 @@ def test_department_task_rejects_assignees_and_past_due(admin_client, finance, s
 
 
 def test_standard_user_cannot_create_task(user_client, finance):
-    res = user_client.post(TASKS, {"title": "x", "department_id": finance.id, "assignment_type": "department"}, format="json")
+    res = user_client.post(TASKS, {"title": "x", "project_id": finance.id, "assignment_type": "project"}, format="json")
     assert res.status_code == 403
 
 
@@ -111,26 +111,26 @@ def test_task_assigned_signal_fires_on_commit(admin_client, finance, standard_us
 
 
 def test_visibility_rules(admin_client, finance, sales, standard_user, sara):
-    dept_task = create(admin_client, finance)
+    project_task = create(admin_client, finance)
     other = create(admin_client, sales)
     ali = client_for(standard_user)
     ids = {t["id"] for t in ali.get(TASKS).data["results"]}
-    assert ids == {dept_task["id"]}
+    assert ids == {project_task["id"]}
     assert ali.get(f"{TASKS}/{other['id']}").status_code == 404
-    assert client_for(sara).get(f"{TASKS}/{dept_task['id']}").status_code == 404
+    assert client_for(sara).get(f"{TASKS}/{project_task['id']}").status_code == 404
     assert admin_client.get(TASKS).data["count"] == 2
 
 
-def test_member_added_later_sees_department_task(admin_client, finance, sara):
+def test_member_added_later_sees_project_task(admin_client, finance, sara):
     task = create(admin_client, finance)
     assert client_for(sara).get(f"{TASKS}/{task['id']}").status_code == 404
-    sara.department_links.create(department=finance)
+    sara.project_links.create(project=finance)
     assert client_for(sara).get(f"{TASKS}/{task['id']}").status_code == 200
 
 
-def test_assignee_outside_department_still_sees_task_after_leaving(admin_client, finance, standard_user):
+def test_assignee_outside_project_still_sees_task_after_leaving(admin_client, finance, standard_user):
     task = create(admin_client, finance, assignment_type="users", assignee_ids=[standard_user.id])
-    standard_user.department_links.all().delete()
+    standard_user.project_links.all().delete()
     assert client_for(standard_user).get(f"{TASKS}/{task['id']}").status_code == 200
 
 
@@ -197,7 +197,7 @@ def test_non_responsible_member_cannot_change_status(admin_client, finance, stan
     assert client_for(reza).get(f"{TASKS}/{task['id']}").data["permissions"]["transitions"] == []
 
 
-def test_any_department_member_works_on_department_task(admin_client, finance, reza):
+def test_any_project_member_works_on_project_task(admin_client, finance, reza):
     task = create(admin_client, finance)
     res = client_for(reza).post(f"{TASKS}/{task['id']}/status", {"status": "in_progress"}, format="json")
     assert res.status_code == 200
@@ -271,8 +271,8 @@ def test_manager_edits_and_reassigns(admin_client, finance, standard_user, reza)
     assert [a["id"] for a in res.data["assignees"]] == [reza.id]
     # علی دیگر مسئول نیست، ولی چون عضو مالی است تسک را می‌بیند
     assert client_for(standard_user).get(url).data["permissions"]["transitions"] == []
-    res = admin_client.patch(url, {"assignment_type": "department"}, format="json")
-    assert res.data["assignment_type"] == "department" and res.data["assignees"] == []
+    res = admin_client.patch(url, {"assignment_type": "project"}, format="json")
+    assert res.data["assignment_type"] == "project" and res.data["assignees"] == []
     log = AuditLog.objects.filter(action="task.updated").first()
     assert "assignment_type" in log.metadata["changes"]
 
@@ -295,7 +295,7 @@ def test_attachment_upload_and_protected_download(admin_client, finance, sales, 
     assert b"".join(download.streaming_content) == PDF
     assert "attachment" in download["Content-Disposition"]
     assert download["Content-Type"] == "application/pdf"
-    # کاربر دپارتمان دیگر حتی با شناسه درست به فایل نمی‌رسد
+    # کاربر پروژه دیگر حتی با شناسه درست به فایل نمی‌رسد
     assert client_for(sara).get(att["download_url"]).status_code == 404
     assert ali.get(TASKS).data["results"][0]["attachment_count"] == 1
 
@@ -367,13 +367,13 @@ def test_filters_and_ordering(admin_client, finance, sales, standard_user):
     def ids(**q):
         return [t["id"] for t in admin_client.get(TASKS, q).data["results"]]
 
-    assert set(ids(department=finance.id)) == {a["id"], c["id"]}
+    assert set(ids(project=finance.id)) == {a["id"], c["id"]}
     assert ids(priority="urgent") == [a["id"]]
     assert ids(overdue="true") == [b["id"]]
     assert ids(search="شخصی") == [c["id"]]
-    assert set(ids(assignee=standard_user.id)) == {a["id"], c["id"]}  # تسک دپارتمانی مالی + تسک شخصی
+    assert set(ids(assignee=standard_user.id)) == {a["id"], c["id"]}  # تسک پروژه‌ای مالی + تسک شخصی
     assert ids(ordering="-priority")[0] == a["id"]
-    assert ids(status="new,approved", department=sales.id) == [b["id"]]
+    assert ids(status="new,approved", project=sales.id) == [b["id"]]
     assert admin_client.get(TASKS, {"due_from": "bad"}).status_code == 400
     assert admin_client.get(TASKS, {"page_size": 1}).data["total_pages"] == 3
 
@@ -381,12 +381,12 @@ def test_filters_and_ordering(admin_client, finance, sales, standard_user):
     assert card["is_overdue"] is True
 
 
-def test_meta_and_department_activity(admin_client, finance, user_client):
+def test_meta_and_project_activity(admin_client, finance, user_client):
     meta = user_client.get(f"{TASKS}/meta").data
     assert [s["value"] for s in meta["statuses"]] == ["new", "in_progress", "done_by_user", "approved", "returned"]
     assert ".pdf" in meta["allowed_extensions"]
     create(admin_client, finance, title="تسک فعالیت")
-    activity = user_client.get(f"/api/v1/departments/{finance.id}/activity").data
+    activity = user_client.get(f"/api/v1/projects/{finance.id}/activity").data
     assert activity[0]["action"] == "task.created"
     assert activity[0]["action_label"] == "ایجاد تسک"
 
@@ -417,3 +417,27 @@ def test_finished_directly_from_new_notifies_admin_list(admin_client, finance, s
     assert [t["id"] for t in waiting] == [task["id"]]
     assert admin_client.get(f"{TASKS}/awaiting-count").data == {"count": 1}
     assert client_for(standard_user).get(f"{TASKS}/awaiting-count").data == {"count": 0}
+
+
+def test_report_has_work_date_and_author(admin_client, finance, standard_user):
+    task = create(admin_client, finance, assignment_type="users", assignee_ids=[standard_user.id])
+    url = f"{TASKS}/{task['id']}/reports"
+    ali = client_for(standard_user)
+    today = timezone.localdate()
+    yesterday = today - timedelta(days=1)
+
+    res = ali.post(url, {"body": "نصب دوربین طبقه دوم", "work_date": yesterday.isoformat()}, format="json")
+    assert res.status_code == 201
+    assert res.data["work_date"] == yesterday.isoformat()
+    assert res.data["author"]["full_name"] == "علی رضایی"
+
+    # بدون تاریخ: امروز
+    assert ali.post(url, {"body": "کابل‌کشی"}, format="json").data["work_date"] == today.isoformat()
+
+    future_res = ali.post(url, {"body": "x", "work_date": (today + timedelta(days=1)).isoformat()}, format="json")
+    assert future_res.status_code == 400 and "work_date" in future_res.data["fields"]
+    early = ali.post(url, {"body": "x", "work_date": "2026-01-01"}, format="json")
+    assert early.status_code == 400 and "work_date" in early.data["fields"]
+
+    card = ali.get(TASKS).data["results"][0]
+    assert card["last_report"]["work_date"] == today.isoformat()

@@ -6,27 +6,27 @@ import { Button, Checkbox, Field, Input, Modal, Select, Skeleton, Textarea } fro
 import { JalaliDateTimeInput } from "@/components/ui/JalaliDateTimeInput";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError, errorMessage, type FieldErrors } from "@/lib/api";
-import type { AssignmentType, Department, Member, TaskDetail, TaskPriority } from "@/lib/types";
+import type { AssignmentType, Project, Member, TaskDetail, TaskPriority } from "@/lib/types";
 
 import { useTaskMeta } from "./shared";
 
 interface Props {
   task: TaskDetail | null;
-  defaultDepartmentId?: number;
+  defaultProjectId?: number;
   onClose: () => void;
 }
 
 interface FormState {
   title: string;
   description: string;
-  department_id: number | "";
+  project_id: number | "";
   assignment_type: AssignmentType;
   assignee_ids: number[];
   priority: TaskPriority;
   due_at: string | null;
 }
 
-export function TaskFormModal({ task, defaultDepartmentId, onClose }: Props) {
+export function TaskFormModal({ task, defaultProjectId, onClose }: Props) {
   const isNew = task === null;
   const toast = useToast();
   const qc = useQueryClient();
@@ -35,27 +35,27 @@ export function TaskFormModal({ task, defaultDepartmentId, onClose }: Props) {
   const [form, setForm] = useState<FormState>({
     title: task?.title ?? "",
     description: task?.description ?? "",
-    department_id: task?.department.id ?? defaultDepartmentId ?? "",
-    assignment_type: task?.assignment_type ?? "department",
+    project_id: task?.project.id ?? defaultProjectId ?? "",
+    assignment_type: task?.assignment_type ?? "project",
     assignee_ids: task?.assignees.map((a) => a.id) ?? [],
     priority: task?.priority ?? "medium",
     due_at: task?.due_at ?? null,
   });
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  const departments = useQuery({ queryKey: ["departments"], queryFn: () => api.get<Department[]>("departments") });
+  const projects = useQuery({ queryKey: ["projects"], queryFn: () => api.get<Project[]>("projects") });
   const members = useQuery({
-    queryKey: ["department", String(form.department_id), "members"],
-    queryFn: () => api.get<Member[]>(`departments/${form.department_id}/members`),
-    enabled: form.department_id !== "",
+    queryKey: ["project", String(form.project_id), "members"],
+    queryFn: () => api.get<Member[]>(`projects/${form.project_id}/members`),
+    enabled: form.project_id !== "",
   });
 
   const save = useMutation({
     mutationFn: () => {
       const body = { ...form, assignee_ids: form.assignment_type === "users" ? form.assignee_ids : [] };
       if (isNew) return api.post<TaskDetail>("tasks", body);
-      // دپارتمان تسک پس از ایجاد تغییر نمی‌کند
-      const { department_id: _ignored, ...rest } = body;
+      // پروژه تسک پس از ایجاد تغییر نمی‌کند
+      const { project_id: _ignored, ...rest } = body;
       void _ignored;
       return api.patch<TaskDetail>(`tasks/${task.id}`, rest);
     },
@@ -77,13 +77,13 @@ export function TaskFormModal({ task, defaultDepartmentId, onClose }: Props) {
     e.preventDefault();
     const local: FieldErrors = {};
     if (!form.title.trim()) local.title = ["عنوان الزامی است."];
-    if (form.department_id === "") local.department_id = ["دپارتمان را انتخاب کنید."];
+    if (form.project_id === "") local.project_id = ["پروژه را انتخاب کنید."];
     if (form.assignment_type === "users" && form.assignee_ids.length === 0) local.assignee_ids = ["دست‌کم یک مسئول انتخاب کنید."];
     setErrors(local);
     if (Object.keys(local).length === 0) save.mutate();
   }
 
-  const activeDepartments = departments.data?.filter((d) => d.is_active) ?? [];
+  const activeProjects = projects.data?.filter((d) => d.is_active) ?? [];
 
   return (
     <Modal
@@ -106,17 +106,17 @@ export function TaskFormModal({ task, defaultDepartmentId, onClose }: Props) {
           {(id) => <Textarea id={id} rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="دپارتمان" error={errors.department_id} hint={isNew ? undefined : "دپارتمان پس از ایجاد قابل تغییر نیست."}>
+          <Field label="پروژه" error={errors.project_id} hint={isNew ? undefined : "پروژه پس از ایجاد قابل تغییر نیست."}>
             {(id) => (
               <Select
                 id={id}
                 className="w-full"
                 disabled={!isNew}
-                value={form.department_id}
-                onChange={(e) => setForm({ ...form, department_id: e.target.value ? Number(e.target.value) : "", assignee_ids: [] })}
+                value={form.project_id}
+                onChange={(e) => setForm({ ...form, project_id: e.target.value ? Number(e.target.value) : "", assignee_ids: [] })}
               >
                 <option value="">انتخاب کنید…</option>
-                {activeDepartments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                {activeProjects.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
             )}
           </Field>
@@ -148,14 +148,14 @@ export function TaskFormModal({ task, defaultDepartmentId, onClose }: Props) {
               </label>
             ))}
           </div>
-          {form.assignment_type === "department" && (
-            <p className="text-xs text-zinc-500">همه اعضای فعلی دپارتمان (و اعضایی که بعداً اضافه شوند) این تسک را می‌بینند و می‌توانند روی آن کار کنند.</p>
+          {form.assignment_type === "project" && (
+            <p className="text-xs text-zinc-500">همه اعضای فعلی پروژه (و اعضایی که بعداً اضافه شوند) این تسک را می‌بینند و می‌توانند روی آن کار کنند.</p>
           )}
           {form.assignment_type === "users" && (
             <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-              {form.department_id === "" && <p className="text-sm text-zinc-500">ابتدا دپارتمان را انتخاب کنید.</p>}
+              {form.project_id === "" && <p className="text-sm text-zinc-500">ابتدا پروژه را انتخاب کنید.</p>}
               {members.isLoading && <Skeleton className="h-16" />}
-              {members.data?.length === 0 && <p className="text-sm text-zinc-500">این دپارتمان عضو فعالی ندارد.</p>}
+              {members.data?.length === 0 && <p className="text-sm text-zinc-500">این پروژه عضو فعالی ندارد.</p>}
               <div className="grid gap-2 sm:grid-cols-2">
                 {members.data?.map((m) => (
                   <Checkbox

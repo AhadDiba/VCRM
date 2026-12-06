@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { api, errorMessage, type Paginated } from "@/lib/api";
 import { formatDate, formatRelative } from "@/lib/date";
 import { formatNumber } from "@/lib/digits";
-import type { Department, UserRow } from "@/lib/types";
+import type { Project, UserRow } from "@/lib/types";
 
 import { SetPasswordModal } from "./SetPasswordModal";
 import { UserFormModal } from "./UserFormModal";
@@ -19,17 +19,17 @@ export function UsersPage() {
   const toast = useToast();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [department, setDepartment] = useState("");
+  const [project, setProject] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<UserRow | "new" | null>(null);
   const [passwordFor, setPasswordFor] = useState<UserRow | null>(null);
   const [toggling, setToggling] = useState<UserRow | null>(null);
 
-  const departments = useQuery({ queryKey: ["departments"], queryFn: () => api.get<Department[]>("departments") });
+  const projects = useQuery({ queryKey: ["projects"], queryFn: () => api.get<Project[]>("projects") });
   const users = useQuery({
-    queryKey: ["users", { search, department, status, page }],
-    queryFn: () => api.get<Paginated<UserRow>>("users", { search, department, is_active: status, page }),
+    queryKey: ["users", { search, project, status, page }],
+    queryFn: () => api.get<Paginated<UserRow>>("users", { search, project, is_active: status, page }),
     placeholderData: keepPreviousData,
   });
 
@@ -59,13 +59,13 @@ export function UsersPage() {
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
           <select
-            aria-label="فیلتر دپارتمان"
+            aria-label="فیلتر پروژه"
             className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-            value={department}
-            onChange={(e) => { setDepartment(e.target.value); setPage(1); }}
+            value={project}
+            onChange={(e) => { setProject(e.target.value); setPage(1); }}
           >
-            <option value="">همه دپارتمان‌ها</option>
-            {departments.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            <option value="">همه پروژه‌ها</option>
+            {projects.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
           <select
             aria-label="فیلتر وضعیت"
@@ -91,7 +91,7 @@ export function UsersPage() {
                 <tr>
                   <th className="px-4 py-3 font-medium">نام</th>
                   <th className="px-4 py-3 font-medium">نام کاربری</th>
-                  <th className="px-4 py-3 font-medium">دپارتمان‌ها</th>
+                  <th className="px-4 py-3 font-medium">پروژه‌ها</th>
                   <th className="px-4 py-3 font-medium">وضعیت</th>
                   <th className="px-4 py-3 font-medium">آخرین ورود</th>
                   <th className="px-4 py-3 font-medium">تاریخ ایجاد</th>
@@ -108,7 +108,7 @@ export function UsersPage() {
                     <td className="px-4 py-3 ltr text-zinc-600 dark:text-zinc-400">{u.username}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
-                        {u.departments.length ? u.departments.map((d) => <Badge key={d.id}>{d.name}</Badge>) : <span className="text-zinc-400">—</span>}
+                        {u.projects.length ? u.projects.map((d) => <Badge key={d.id}>{d.name}</Badge>) : <span className="text-zinc-400">—</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3">{u.is_active ? <Badge tone="green">فعال</Badge> : <Badge tone="red">غیرفعال</Badge>}</td>
@@ -137,7 +137,7 @@ export function UsersPage() {
       {editing && (
         <UserFormModal
           user={editing === "new" ? null : editing}
-          departments={departments.data ?? []}
+          projects={projects.data ?? []}
           onClose={() => setEditing(null)}
         />
       )}

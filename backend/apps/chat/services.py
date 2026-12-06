@@ -36,7 +36,7 @@ def chat_admins() -> QuerySet[User]:
     return User.objects.filter(
         is_active=True,
         role_assignments__role__is_active=True,
-        role_assignments__department__isnull=True,
+        role_assignments__project__isnull=True,
         role_assignments__role__permissions__code="chat.with_users",
     ).distinct()
 

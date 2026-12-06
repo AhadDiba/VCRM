@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatDay } from "@/lib/date";
 import { formatNumber, toFaDigits } from "@/lib/digits";
 import type { Person, Task, TaskMeta, TaskPriority, TaskStatus } from "@/lib/types";
 
@@ -78,9 +78,9 @@ export function Avatar({ person, size = "sm" }: { person: Person; size?: "sm" | 
   );
 }
 
-export function Assignees({ task }: { task: Pick<Task, "assignment_type" | "assignees" | "department"> }) {
-  if (task.assignment_type === "department") {
-    return <span className="text-xs text-zinc-500">کل دپارتمان {task.department.name}</span>;
+export function Assignees({ task }: { task: Pick<Task, "assignment_type" | "assignees" | "project"> }) {
+  if (task.assignment_type === "project") {
+    return <span className="text-xs text-zinc-500">کل پروژه {task.project.name}</span>;
   }
   const shown = task.assignees.slice(0, 3);
   const rest = task.assignees.length - shown.length;
@@ -115,7 +115,9 @@ export function TaskCard({ task }: { task: Task }) {
       </div>
       {task.last_report && (
         <p className="truncate rounded-lg bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-400">
-          <span className="font-medium">{task.last_report.author_name}:</span> {task.last_report.body}
+          <span className="font-medium">{task.last_report.author_name}</span>
+          {task.last_report.work_date && <span className="text-zinc-400"> ({formatDay(task.last_report.work_date)})</span>}
+          <span className="font-medium">:</span> {task.last_report.body}
         </p>
       )}
       <div className="mt-auto space-y-3">
@@ -132,13 +134,13 @@ export function TaskCard({ task }: { task: Task }) {
             <DueDate task={task} />
           </div>
         </div>
-        <p className="text-xs text-zinc-400">{task.department.name}</p>
+        <p className="text-xs text-zinc-400">{task.project.name}</p>
       </div>
     </Link>
   );
 }
 
-/** ردیف فشرده برای فهرست‌های کوتاه داشبورد و صفحه دپارتمان. */
+/** ردیف فشرده برای فهرست‌های کوتاه داشبورد و صفحه پروژه. */
 export function TaskRow({ task }: { task: Task }) {
   return (
     <Link
@@ -148,7 +150,7 @@ export function TaskRow({ task }: { task: Task }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{task.title}</p>
         <p className="mt-0.5 text-xs text-zinc-500">
-          {task.department.name} · <DueDate task={task} />
+          {task.project.name} · <DueDate task={task} />
         </p>
       </div>
       <StatusBadge status={task.status} label={task.status_label} />

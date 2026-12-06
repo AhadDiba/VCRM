@@ -6,11 +6,13 @@ import { AnnouncementsAdminPage } from "@/features/announcements/AnnouncementsAd
 import { AuditPage } from "@/features/audit/AuditPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import { DepartmentPage } from "@/features/departments/DepartmentPage";
-import { DepartmentsAdminPage } from "@/features/departments/DepartmentsAdminPage";
+import { ProjectPage } from "@/features/projects/ProjectPage";
+import { ProjectsAdminPage } from "@/features/projects/ProjectsAdminPage";
 import { NotFoundPage } from "@/features/NotFoundPage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
 import { ChatPage } from "@/features/chat/ChatPage";
+import { DeliveriesPage } from "@/features/deliveries/DeliveriesPage";
+import { ToolsRoute } from "@/features/tools/ToolsPage";
 import { TaskDetailPage } from "@/features/tasks/TaskDetailPage";
 import { TasksPage } from "@/features/tasks/TasksPage";
 import { UsersPage } from "@/features/users/UsersPage";
@@ -54,10 +56,12 @@ export function App() {
                 <Route path="tasks/:id" element={<TaskDetailPage />} />
                 <Route path="chat" element={<ChatPage />} />
                 <Route path="chat/:id" element={<ChatPage />} />
-                <Route path="departments/:id" element={<DepartmentPage />} />
+                <Route path="projects/:id" element={<ProjectPage />} />
+                <Route path="tools" element={<ToolsRoute />} />
+                <Route path="deliveries" element={<DeliveriesPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="admin/users" element={<RequirePermission code="user.manage"><UsersPage /></RequirePermission>} />
-                <Route path="admin/departments" element={<RequirePermission code="department.manage"><DepartmentsAdminPage /></RequirePermission>} />
+                <Route path="admin/projects" element={<RequirePermission code="project.manage"><ProjectsAdminPage /></RequirePermission>} />
                 <Route path="admin/announcements" element={<RequirePermission code="announcement.manage"><AnnouncementsAdminPage /></RequirePermission>} />
                 <Route path="admin/audit" element={<RequirePermission code="audit.view"><AuditPage /></RequirePermission>} />
                 <Route path="*" element={<NotFoundPage />} />

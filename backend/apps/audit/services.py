@@ -17,10 +17,10 @@ class Actions:
     USER_PASSWORD_SET = "user.password_set"
     USER_ACTIVATED = "user.activated"
     USER_DEACTIVATED = "user.deactivated"
-    USER_DEPARTMENTS_SET = "user.departments_set"
-    DEPARTMENT_CREATED = "department.created"
-    DEPARTMENT_UPDATED = "department.updated"
-    DEPARTMENT_MEMBERS_SET = "department.members_set"
+    USER_PROJECTS_SET = "user.projects_set"
+    PROJECT_CREATED = "project.created"
+    PROJECT_UPDATED = "project.updated"
+    PROJECT_MEMBERS_SET = "project.members_set"
     ANNOUNCEMENT_CREATED = "announcement.created"
     ANNOUNCEMENT_UPDATED = "announcement.updated"
     ANNOUNCEMENT_DELETED = "announcement.deleted"
@@ -34,6 +34,15 @@ class Actions:
     CHAT_ROOM_CREATED = "chat.room_created"
     CHAT_ROOM_UPDATED = "chat.room_updated"
     CHAT_ROOM_ARCHIVED = "chat.room_archived"
+    TOOL_CREATED = "tool.created"
+    TOOL_UPDATED = "tool.updated"
+    TOOL_HANDED_OVER = "tool.handed_over"
+    TOOL_RETURNED = "tool.returned"
+    DELIVERY_CREATED = "delivery.created"
+    DELIVERY_UPDATED = "delivery.updated"
+    DELIVERY_DELETED = "delivery.deleted"
+    DELIVERY_CONFIRMED = "delivery.confirmed"
+    DELIVERY_REJECTED = "delivery.rejected"
 
 
 ACTION_LABELS_FA = {
@@ -46,10 +55,10 @@ ACTION_LABELS_FA = {
     Actions.USER_PASSWORD_SET: "تعیین رمز عبور کاربر",
     Actions.USER_ACTIVATED: "فعال‌سازی کاربر",
     Actions.USER_DEACTIVATED: "غیرفعال‌سازی کاربر",
-    Actions.USER_DEPARTMENTS_SET: "تغییر دپارتمان‌های کاربر",
-    Actions.DEPARTMENT_CREATED: "ایجاد دپارتمان",
-    Actions.DEPARTMENT_UPDATED: "ویرایش دپارتمان",
-    Actions.DEPARTMENT_MEMBERS_SET: "تغییر اعضای دپارتمان",
+    Actions.USER_PROJECTS_SET: "تغییر پروژه‌های کاربر",
+    Actions.PROJECT_CREATED: "ایجاد پروژه",
+    Actions.PROJECT_UPDATED: "ویرایش پروژه",
+    Actions.PROJECT_MEMBERS_SET: "تغییر اعضای پروژه",
     Actions.ANNOUNCEMENT_CREATED: "ایجاد اعلان عمومی",
     Actions.ANNOUNCEMENT_UPDATED: "ویرایش اعلان عمومی",
     Actions.ANNOUNCEMENT_DELETED: "حذف اعلان عمومی",
@@ -63,6 +72,15 @@ ACTION_LABELS_FA = {
     Actions.CHAT_ROOM_CREATED: "ایجاد اتاق گفتگو",
     Actions.CHAT_ROOM_UPDATED: "تغییر اتاق گفتگو",
     Actions.CHAT_ROOM_ARCHIVED: "بایگانی اتاق گفتگو",
+    Actions.TOOL_CREATED: "تعریف ابزار",
+    Actions.TOOL_UPDATED: "ویرایش ابزار",
+    Actions.TOOL_HANDED_OVER: "تحویل ابزار",
+    Actions.TOOL_RETURNED: "بازگشت ابزار",
+    Actions.DELIVERY_CREATED: "ثبت تحویل کالا",
+    Actions.DELIVERY_UPDATED: "ویرایش تحویل کالا",
+    Actions.DELIVERY_DELETED: "حذف تحویل کالا",
+    Actions.DELIVERY_CONFIRMED: "تأیید دریافت کالا",
+    Actions.DELIVERY_REJECTED: "اعلام عدم دریافت کالا",
 }
 
 

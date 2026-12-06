@@ -8,11 +8,13 @@ import { AnnouncementCard } from "@/features/announcements/AnnouncementCard";
 import { api, errorMessage } from "@/lib/api";
 import { formatRelative } from "@/lib/date";
 import { formatNumber } from "@/lib/digits";
+import { usePendingDeliveries } from "@/features/deliveries/shared";
 import { TaskRow } from "@/features/tasks/shared";
 import type { Announcement, Dashboard, TaskSummary } from "@/lib/types";
 
 export function DashboardPage() {
   const { me } = useAuth();
+  const pending = usePendingDeliveries().data?.count ?? 0;
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.get<Dashboard>("reports/dashboard"),
@@ -21,6 +23,15 @@ export function DashboardPage() {
   return (
     <div>
       <PageHeader title={`سلام، ${me?.first_name ?? ""}`} description="خلاصه وضعیت امروز" />
+      {pending > 0 && (
+        <Link
+          to="/deliveries?status=pending"
+          className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          <span>{formatNumber(pending)} کالا به شما تحویل شده که منتظر تأیید دریافت است.</span>
+          <span className="font-medium">بررسی و تأیید ←</span>
+        </Link>
+      )}
       {isLoading && <DashboardSkeleton />}
       {error && <ErrorState message={errorMessage(error)} onRetry={() => refetch()} />}
       {data && (
@@ -29,7 +40,7 @@ export function DashboardPage() {
           {data.stats && (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
               <Stat label="کاربران فعال" value={data.stats.users_active} sub={`از ${formatNumber(data.stats.users_total)} کاربر`} />
-              <Stat label="دپارتمان‌ها" value={data.stats.departments_total} />
+              <Stat label="پروژه‌ها" value={data.stats.projects_total} />
               <Stat label="اعلان‌های فعال" value={data.stats.announcements_active} />
             </div>
           )}
@@ -37,15 +48,15 @@ export function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="contents">
               <Card className="p-5">
-                <h2 className="mb-4 font-semibold">{data.role === "admin" ? "دپارتمان‌ها" : "دپارتمان‌های من"}</h2>
-                {data.departments.length === 0 ? (
-                  <p className="text-sm text-zinc-500">عضو هیچ دپارتمانی نیستید.</p>
+                <h2 className="mb-4 font-semibold">{data.role === "admin" ? "پروژه‌ها" : "پروژه‌های من"}</h2>
+                {data.projects.length === 0 ? (
+                  <p className="text-sm text-zinc-500">عضو هیچ پروژه‌ای نیستید.</p>
                 ) : (
                   <ul className="space-y-1">
-                    {data.departments.map((d) => (
+                    {data.projects.map((d) => (
                       <li key={d.id}>
                         <Link
-                          to={`/departments/${d.id}`}
+                          to={`/projects/${d.id}`}
                           className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
                         >
                           <span>{d.name}</span>

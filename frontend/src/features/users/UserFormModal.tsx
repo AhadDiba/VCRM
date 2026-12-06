@@ -4,15 +4,15 @@ import { useState, type FormEvent } from "react";
 import { Button, Checkbox, Field, Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError, errorMessage, type FieldErrors } from "@/lib/api";
-import type { Department, UserRow } from "@/lib/types";
+import type { Project, UserRow } from "@/lib/types";
 
 interface Props {
   user: UserRow | null;
-  departments: Department[];
+  projects: Project[];
   onClose: () => void;
 }
 
-export function UserFormModal({ user, departments, onClose }: Props) {
+export function UserFormModal({ user, projects, onClose }: Props) {
   const isNew = user === null;
   const toast = useToast();
   const qc = useQueryClient();
@@ -21,7 +21,7 @@ export function UserFormModal({ user, departments, onClose }: Props) {
     first_name: user?.first_name ?? "",
     last_name: user?.last_name ?? "",
     password: "",
-    department_ids: user?.departments.map((d) => d.id) ?? [],
+    project_ids: user?.projects.map((d) => d.id) ?? [],
   });
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -33,7 +33,7 @@ export function UserFormModal({ user, departments, onClose }: Props) {
     onSuccess: () => {
       toast.success(isNew ? "کاربر جدید ساخته شد." : "تغییرات کاربر ذخیره شد.");
       qc.invalidateQueries({ queryKey: ["users"] });
-      qc.invalidateQueries({ queryKey: ["departments"] });
+      qc.invalidateQueries({ queryKey: ["projects"] });
       onClose();
     },
     onError: (err) => {
@@ -53,10 +53,10 @@ export function UserFormModal({ user, departments, onClose }: Props) {
     if (Object.keys(local).length === 0) save.mutate();
   }
 
-  function toggleDept(id: number, on: boolean) {
+  function toggleProject(id: number, on: boolean) {
     setForm((f) => ({
       ...f,
-      department_ids: on ? [...f.department_ids, id] : f.department_ids.filter((d) => d !== id),
+      project_ids: on ? [...f.project_ids, id] : f.project_ids.filter((d) => d !== id),
     }));
   }
 
@@ -90,13 +90,13 @@ export function UserFormModal({ user, departments, onClose }: Props) {
           </Field>
         )}
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">دپارتمان‌ها</legend>
+          <legend className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">پروژه‌ها</legend>
           <div className="grid grid-cols-2 gap-2">
-            {departments.map((d) => (
-              <Checkbox key={d.id} label={d.name} checked={form.department_ids.includes(d.id)} onChange={(on) => toggleDept(d.id, on)} />
+            {projects.map((d) => (
+              <Checkbox key={d.id} label={d.name} checked={form.project_ids.includes(d.id)} onChange={(on) => toggleProject(d.id, on)} />
             ))}
           </div>
-          {errors.department_ids && <p className="mt-1 text-xs text-red-600">{errors.department_ids[0]}</p>}
+          {errors.project_ids && <p className="mt-1 text-xs text-red-600">{errors.project_ids[0]}</p>}
         </fieldset>
       </form>
     </Modal>

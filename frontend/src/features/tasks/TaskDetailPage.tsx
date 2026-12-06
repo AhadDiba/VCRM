@@ -3,9 +3,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { Button, Card, ConfirmModal, EmptyState, ErrorState, Field, Modal, Skeleton, Textarea } from "@/components/ui";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError, errorMessage } from "@/lib/api";
-import { formatDateTime, formatRelative } from "@/lib/date";
+import { formatDateTime, formatDayLong, formatRelative, todayIso } from "@/lib/date";
 import { toFaDigits } from "@/lib/digits";
 import type { TaskAttachment, TaskDetail, TaskHistoryEntry, TaskReport, TaskStatus } from "@/lib/types";
 
@@ -90,7 +91,7 @@ export function TaskDetailPage() {
       <nav className="mb-3 text-sm text-zinc-500" aria-label="مسیر">
         <Link to="/tasks" className="hover:text-brand-600">تسک‌ها</Link>
         <span className="mx-2">/</span>
-        <span>{t.department.name}</span>
+        <span>{t.project.name}</span>
       </nav>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -142,8 +143,12 @@ export function TaskDetailPage() {
                   <Avatar person={r.author} size="md" />
                   <div className="min-w-0 flex-1 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
                     <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-sm font-medium">{r.author.full_name}</span>
-                      <time className="text-xs text-zinc-400" dateTime={r.created_at} title={formatDateTime(r.created_at)}>{formatRelative(r.created_at)}</time>
+                      <span className="text-sm">
+                        <span className="font-medium">{r.author.full_name}</span>
+                        <span className="text-zinc-500"> · گزارش کار </span>
+                        <time className="font-medium" dateTime={r.work_date}>{formatDayLong(r.work_date)}</time>
+                      </span>
+                      <time className="text-xs text-zinc-400" dateTime={r.created_at} title={`ثبت: ${formatDateTime(r.created_at)}`}>ثبت {formatRelative(r.created_at)}</time>
                     </div>
                     <p className="whitespace-pre-line text-sm leading-7">{r.body}</p>
                     {r.attachments.length > 0 && <AttachmentList items={r.attachments} compact />}
@@ -180,10 +185,10 @@ export function TaskDetailPage() {
         <div className="space-y-6">
           <Card className="p-5">
             <dl className="space-y-4 text-sm">
-              <Detail label="دپارتمان"><Link to={`/departments/${t.department.id}`} className="hover:text-brand-600">{t.department.name}</Link></Detail>
+              <Detail label="پروژه"><Link to={`/projects/${t.project.id}`} className="hover:text-brand-600">{t.project.name}</Link></Detail>
               <Detail label="مسئول">
-                {t.assignment_type === "department" ? (
-                  <span>کل دپارتمان</span>
+                {t.assignment_type === "project" ? (
+                  <span>کل پروژه</span>
                 ) : (
                   <ul className="space-y-2">
                     {t.assignees.map((a) => (
@@ -410,21 +415,27 @@ function FilePicker({ files, onChange, inputId }: { files: File[]; onChange: (f:
 function ReportForm({ taskId, onDone }: { taskId: string; onDone: () => void }) {
   const toast = useToast();
   const [body, setBody] = useState("");
+  const [workDate, setWorkDate] = useState<string | null>(todayIso());
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string[] | undefined>();
   const submit = useMutation({
     mutationFn: async () => {
-      const report = await api.post<TaskReport>(`tasks/${taskId}/reports`, { body });
+      const report = await api.post<TaskReport>(`tasks/${taskId}/reports`, { body, work_date: workDate });
       return uploadFiles(taskId, files, report.id);
     },
     onSuccess: (failed) => {
       setBody("");
       setFiles([]);
+      setWorkDate(todayIso());
       if (failed.length) toast.error(`گزارش ثبت شد ولی این فایل‌ها بارگذاری نشدند: ${failed.join(" | ")}`);
       else toast.success("گزارش ثبت شد.");
       onDone();
     },
-    onError: (err) => toast.error(errorMessage(err)),
+    onError: (err) => {
+      if (err instanceof ApiError) setDateError(err.fields.work_date);
+      toast.error(errorMessage(err));
+    },
   });
 
   return (
@@ -433,11 +444,16 @@ function ReportForm({ taskId, onDone }: { taskId: string; onDone: () => void }) 
       onSubmit={(e) => {
         e.preventDefault();
         if (!body.trim()) return setError("متن گزارش الزامی است.");
+        if (!workDate) return setDateError(["تاریخ کار را مشخص کنید."]);
         setError(null);
+        setDateError(undefined);
         submit.mutate();
       }}
       noValidate
     >
+      <Field label="تاریخ انجام کار" error={dateError}>
+        {(id) => <JalaliDateInput id={id} label="تاریخ انجام کار" value={workDate} invalid={!!dateError} onChange={setWorkDate} />}
+      </Field>
       <Field label="گزارش جدید" error={error ?? undefined} hint="گزارش‌ها پس از ثبت قابل ویرایش یا حذف نیستند.">
         {(id) => <Textarea id={id} rows={3} value={body} onChange={(e) => setBody(e.target.value)} />}
       </Field>

@@ -16,7 +16,7 @@ const ACTIONS: Record<string, string> = {
   "user.updated": "ویرایش کاربر",
   "user.password_set": "تعیین رمز عبور کاربر",
   "user.deactivated": "غیرفعال‌سازی کاربر",
-  "department.created": "ایجاد دپارتمان",
+  "project.created": "ایجاد پروژه",
   "announcement.created": "ایجاد اعلان عمومی",
 };
 

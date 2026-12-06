@@ -12,7 +12,7 @@ interface AuthValue {
   /** سرور در دسترس نیست (مثلاً گوشی آفلاین است) و هنوز معلوم نیست کاربر وارد شده یا نه */
   unreachable: boolean;
   retry: () => void;
-  can: (code: string, departmentId?: number) => boolean;
+  can: (code: string, projectId?: number) => boolean;
   login: (username: string, password: string) => Promise<Me>;
   logout: () => Promise<void>;
 }
@@ -55,11 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     unreachable: isError && data === undefined,
     retry: () => void refetch(),
     // فقط برای نمایش؛ بررسی واقعی همیشه در Backend است
-    can: (code, departmentId) => {
+    can: (code, projectId) => {
       const scope = data?.permissions[code];
       if (!scope) return false;
       if (scope === "all") return true;
-      return departmentId !== undefined ? scope.includes(departmentId) : scope.length > 0;
+      return projectId !== undefined ? scope.includes(projectId) : scope.length > 0;
     },
     login: (username, password) => loginMutation.mutateAsync({ username, password }),
     logout: async () => {

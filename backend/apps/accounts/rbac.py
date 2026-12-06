@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 
 SUPER_ADMIN = "super_admin"
-DEPT_ADMIN = "dept_admin"
+PROJECT_ADMIN = "project_admin"
 STANDARD = "standard"
 
 
@@ -21,14 +21,16 @@ class PermissionDef:
 PERMISSIONS: list[PermissionDef] = [
     PermissionDef("user.view", "مشاهده کاربران", "users"),
     PermissionDef("user.manage", "مدیریت کاربران", "users"),
-    PermissionDef("department.view", "مشاهده دپارتمان", "departments"),
-    PermissionDef("department.manage", "مدیریت دپارتمان‌ها", "departments"),
+    PermissionDef("project.view", "مشاهده پروژه", "projects"),
+    PermissionDef("project.manage", "مدیریت پروژه‌ها", "projects"),
     PermissionDef("announcement.manage", "مدیریت اعلانات عمومی", "announcements"),
     PermissionDef("task.view", "مشاهده تسک", "tasks"),
     PermissionDef("task.create", "ایجاد تسک", "tasks"),
     PermissionDef("task.assign", "تخصیص تسک", "tasks"),
     PermissionDef("task.report", "ثبت گزارش کار", "tasks"),
     PermissionDef("task.approve", "تأیید یا برگشت تسک", "tasks"),
+    PermissionDef("tool.manage", "مدیریت ابزارها", "tools"),
+    PermissionDef("delivery.manage", "مدیریت کالاهای تحویلی", "deliveries"),
     PermissionDef("chat.with_admin", "چت با مدیر", "chat"),
     PermissionDef("chat.with_users", "چت با کاربران", "chat"),
     PermissionDef("report.view", "مشاهده گزارش‌ها", "reports"),
@@ -53,11 +55,11 @@ ROLES: list[RoleDef] = [
     RoleDef(SUPER_ADMIN, "مدیر کل", True, tuple(sorted(PERMISSION_CODES))),
     # در نسخه اول غیرفعال است؛ ساختار آن از حالا آماده است
     RoleDef(
-        DEPT_ADMIN,
-        "مدیر دپارتمان",
+        PROJECT_ADMIN,
+        "مدیر پروژه",
         False,
         (
-            "department.view",
+            "project.view",
             "user.view",
             "task.view",
             "task.create",
@@ -68,5 +70,5 @@ ROLES: list[RoleDef] = [
             "report.view",
         ),
     ),
-    RoleDef(STANDARD, "کاربر عادی", True, ("department.view", "task.view", "task.report", "chat.with_admin")),
+    RoleDef(STANDARD, "کاربر عادی", True, ("project.view", "task.view", "task.report", "chat.with_admin")),
 ]

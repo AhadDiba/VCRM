@@ -16,10 +16,10 @@ NEW_USER = {
 }
 
 
-def test_admin_creates_user_in_multiple_departments(admin_client, finance, sales):
-    res = admin_client.post("/api/v1/users", {**NEW_USER, "department_ids": [finance.id, sales.id]}, format="json")
+def test_admin_creates_user_in_multiple_projects(admin_client, finance, sales):
+    res = admin_client.post("/api/v1/users", {**NEW_USER, "project_ids": [finance.id, sales.id]}, format="json")
     assert res.status_code == 201, res.data
-    assert {d["code"] for d in res.data["departments"]} == {"finance", "sales"}
+    assert {d["id"] for d in res.data["projects"]} == {finance.id, sales.id}
     user = User.objects.get(username="sara.k")
     assert user.password != NEW_USER["password"]  # Hash شده
     assert user.check_password(NEW_USER["password"])
@@ -72,14 +72,14 @@ def test_admin_sets_password(admin_client, standard_user):
     assert standard_user.check_password("Brand-New-Pass-9")
 
 
-def test_update_user_departments(admin_client, standard_user, sales):
-    res = admin_client.patch(f"/api/v1/users/{standard_user.id}", {"department_ids": [sales.id]}, format="json")
+def test_update_user_projects(admin_client, standard_user, sales):
+    res = admin_client.patch(f"/api/v1/users/{standard_user.id}", {"project_ids": [sales.id]}, format="json")
     assert res.status_code == 200
-    assert [d["code"] for d in res.data["departments"]] == ["sales"]
+    assert [d["id"] for d in res.data["projects"]] == [sales.id]
 
 
 def test_user_search_and_filter(admin_client, standard_user, finance):
     res = admin_client.get("/api/v1/users", {"search": "علی"})
     assert res.data["count"] == 1
-    res = admin_client.get("/api/v1/users", {"department": finance.id})
+    res = admin_client.get("/api/v1/users", {"project": finance.id})
     assert [u["username"] for u in res.data["results"]] == ["ali"]

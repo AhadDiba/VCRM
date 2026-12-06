@@ -4,7 +4,7 @@ from django.db.models import Case, Count, IntegerField, OuterRef, Q, QuerySet, S
 from django.utils import timezone
 
 from apps.accounts.access import get_grants
-from apps.departments.models import UserDepartment
+from apps.projects.models import UserProject
 
 from .models import PRIORITY_RANK, Task, TaskAssignee, TaskReport
 
@@ -15,8 +15,8 @@ def tasks_visible_to(user) -> QuerySet[Task]:
     """تسک‌های قابل مشاهده برای کاربر.
 
     - دارنده task.approve سراسری (مدیر کل): همه تسک‌های بایگانی‌نشده.
-    - دارنده task.approve دامنه‌دار (مدیر دپارتمان آینده): همه تسک‌های دپارتمان‌های خودش.
-    - هر کاربر با task.view: تسک‌هایی که مسئول آن‌هاست و تسک‌های دپارتمان‌های فعالی که عضو آن‌هاست.
+    - دارنده task.approve دامنه‌دار (مدیر پروژه آینده): همه تسک‌های پروژه‌های خودش.
+    - هر کاربر با task.view: تسک‌هایی که مسئول آن‌هاست و تسک‌های پروژه‌های فعالی که عضو آن‌هاست.
     """
     grants = get_grants(user)
     qs = Task.objects.filter(archived_at__isnull=True)
@@ -24,16 +24,16 @@ def tasks_visible_to(user) -> QuerySet[Task]:
         return qs.none()
     if grants.has("task.approve"):
         return qs
-    managed = grants.departments_for("task.approve") or set()
-    member_depts = UserDepartment.objects.filter(user=user, department__is_active=True).values("department_id")
+    managed = grants.projects_for("task.approve") or set()
+    member_projects = UserProject.objects.filter(user=user, project__is_active=True).values("project_id")
     assigned = TaskAssignee.objects.filter(user=user).values("task_id")
-    return qs.filter(Q(department_id__in=member_depts) | Q(pk__in=assigned) | Q(department_id__in=managed))
+    return qs.filter(Q(project_id__in=member_projects) | Q(pk__in=assigned) | Q(project_id__in=managed))
 
 
 def responsible_for(user_id: int) -> Q:
-    """شرط «کاربر مسئول این تسک است»: مسئول مستقیم، یا عضو دپارتمانِ تسک دپارتمانی."""
+    """شرط «کاربر مسئول این تسک است»: مسئول مستقیم، یا عضو پروژهٔ تسک پروژه‌ای."""
     return Q(assignee_links__user_id=user_id) | Q(
-        assignment_type=Task.AssignmentType.DEPARTMENT, department__member_links__user_id=user_id
+        assignment_type=Task.AssignmentType.PROJECT, project__member_links__user_id=user_id
     )
 
 
@@ -46,13 +46,14 @@ def with_card_data(qs: QuerySet[Task]) -> QuerySet[Task]:
     """داده‌های لازم برای کارت و جدول تسک با تعداد Query ثابت."""
     last_report = TaskReport.objects.filter(task=OuterRef("pk")).order_by("-created_at", "-id")
     return (
-        qs.select_related("department", "created_by", "approved_by")
+        qs.select_related("project", "created_by", "approved_by")
         .prefetch_related("assignee_links__user")
         .annotate(
             report_count=Count("reports", distinct=True),
             attachment_count=Count("attachments", distinct=True),
             last_report_body=Subquery(last_report.values("body")[:1]),
             last_report_at=Subquery(last_report.values("created_at")[:1]),
+            last_report_work_date=Subquery(last_report.values("work_date")[:1]),
             last_report_author_first=Subquery(last_report.values("author__first_name")[:1]),
             last_report_author_last=Subquery(last_report.values("author__last_name")[:1]),
             priority_rank=Case(
@@ -65,10 +66,10 @@ def with_card_data(qs: QuerySet[Task]) -> QuerySet[Task]:
 
 
 def is_responsible(user, task: Task) -> bool:
-    if task.assignment_type == Task.AssignmentType.DEPARTMENT:
-        return UserDepartment.objects.filter(user=user, department_id=task.department_id).exists()
+    if task.assignment_type == Task.AssignmentType.PROJECT:
+        return UserProject.objects.filter(user=user, project_id=task.project_id).exists()
     return TaskAssignee.objects.filter(task=task, user=user).exists()
 
 
 def is_manager(user, task: Task) -> bool:
-    return get_grants(user).has("task.approve", task.department_id)
+    return get_grants(user).has("task.approve", task.project_id)

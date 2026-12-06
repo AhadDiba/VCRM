@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { ADMIN, ADMIN_PASSWORD, createUser, login, RUN } from "./helpers";
+import { ADMIN, ADMIN_PASSWORD, createProject, createUser, login, RUN } from "./helpers";
 
 test.skip(!ADMIN_PASSWORD, "E2E_ADMIN_PASSWORD تعریف نشده است.");
 
@@ -20,7 +20,9 @@ test("گفتگو: مدیر اتاق می‌سازد، پیام لحظه‌ای �
   const notice = `اعلان صفحه اول ${RUN}`;
 
   const admin = await newSession(browser, ADMIN, ADMIN_PASSWORD);
-  await createUser(admin, { username, password, first: "نگار", last, department: "فروش" });
+  const project = `پروژه گفتگو ${RUN}`;
+  await createProject(admin, project);
+  await createUser(admin, { username, password, first: "نگار", last, project });
 
   // اعلان: مدیر می‌سازد
   await admin.goto("/admin/announcements");

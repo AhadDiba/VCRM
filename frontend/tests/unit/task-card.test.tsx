@@ -8,7 +8,7 @@ const base: Task = {
   id: 7,
   title: "شمارش موجودی انبار",
   description: "",
-  department: { id: 2, name: "انبار" },
+  project: { id: 2, name: "برج آفتاب" },
   assignment_type: "users",
   assignees: [
     { id: 1, full_name: "مریم حسینی" },
@@ -29,7 +29,7 @@ const base: Task = {
   approved_at: null,
   report_count: 1,
   attachment_count: 2,
-  last_report: { body: "قفسه A شمارش شد", author_name: "مریم حسینی", created_at: "2026-11-30T08:00:00Z" },
+  last_report: { body: "قفسه A شمارش شد", author_name: "مریم حسینی", work_date: "2026-11-29", created_at: "2026-11-30T08:00:00Z" },
   created_at: "2026-11-20T08:00:00Z",
   updated_at: "2026-11-30T08:00:00Z",
 };
@@ -59,9 +59,9 @@ describe("TaskCard", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "45");
   });
 
-  it("تسک دپارتمانی به‌جای آواتار نام دپارتمان را نشان می‌دهد", () => {
-    renderCard({ ...base, assignment_type: "department", assignees: [], is_overdue: false, due_at: null });
-    expect(screen.getByText("کل دپارتمان انبار")).toBeInTheDocument();
+  it("تسک پروژه‌ای به‌جای آواتار نام پروژه را نشان می‌دهد", () => {
+    renderCard({ ...base, assignment_type: "project", assignees: [], is_overdue: false, due_at: null });
+    expect(screen.getByText("کل پروژه برج آفتاب")).toBeInTheDocument();
     expect(screen.getByText("بدون مهلت")).toBeInTheDocument();
   });
 });

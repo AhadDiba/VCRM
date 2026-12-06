@@ -19,7 +19,7 @@ export async function logout(page: Page) {
 }
 
 /** کاربر جدید از طریق رابط مدیریت کاربران (مدیر باید وارد شده باشد). */
-export async function createUser(page: Page, opts: { username: string; password: string; first: string; last: string; department: string }) {
+export async function createUser(page: Page, opts: { username: string; password: string; first: string; last: string; project: string }) {
   await page.goto("/admin/users");
   await page.getByRole("button", { name: "کاربر جدید" }).click();
   const dialog = page.getByRole("dialog", { name: "کاربر جدید" });
@@ -27,7 +27,20 @@ export async function createUser(page: Page, opts: { username: string; password:
   await dialog.getByLabel("نام خانوادگی").fill(opts.last);
   await dialog.getByLabel("نام کاربری").fill(opts.username);
   await dialog.getByLabel("رمز عبور").fill(opts.password);
-  await dialog.getByLabel(opts.department).check();
+  await dialog.getByLabel(opts.project).check();
   await dialog.getByRole("button", { name: "ذخیره" }).click();
   await expect(dialog).toBeHidden();
+}
+
+/** پروژه جدید از صفحه مدیریت پروژه‌ها؛ تاریخ شروع پیش‌فرض امروز است. */
+export async function createProject(page: Page, name: string, location = "تهران، خیابان آزادی") {
+  await page.goto("/admin/projects");
+  await page.getByRole("button", { name: "پروژه جدید" }).click();
+  const dialog = page.getByRole("dialog", { name: "پروژه جدید" });
+  await dialog.getByLabel("نام پروژه").fill(name);
+  await dialog.getByLabel("محل پروژه").fill(location);
+  await expect(dialog.getByRole("group", { name: "تاریخ شروع پروژه" })).toBeVisible();
+  await dialog.getByRole("button", { name: "ذخیره" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("link", { name })).toBeVisible();
 }
