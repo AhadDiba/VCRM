@@ -40,18 +40,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-linear-to-b from-brand-100 via-slate-50 to-slate-50 p-4 dark:from-brand-900/40 dark:via-slate-950 dark:to-slate-950">
       <Card className="w-full max-w-sm p-8">
         <div className="mb-8 text-center">
           <img
             src={logoFull}
-            alt="فرانوآوران افزارپرداز"
+            alt="فارانوآوران افراز پرداز"
             width={360}
             height={408}
             className="mx-auto mb-5 h-auto w-40 rounded-xl bg-white p-2"
           />
           <h1 className="text-xl font-bold">ورود به سامانه</h1>
-          <p className="mt-1 text-sm text-zinc-500">برای ادامه نام کاربری و رمز عبور خود را وارد کنید.</p>
+          <p className="mt-1 text-sm text-slate-500">برای ادامه نام کاربری و رمز عبور خود را وارد کنید.</p>
         </div>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <Field label="نام کاربری">

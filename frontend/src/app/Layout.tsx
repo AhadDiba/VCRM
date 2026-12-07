@@ -77,7 +77,7 @@ export function Layout() {
   const sidebar = (
     <nav className="flex h-full flex-col gap-6 overflow-y-auto p-3" aria-label="منوی اصلی">
       <div className="flex h-10 items-center gap-2 px-2">
-        <img src={logoMark} alt="" className="size-8 shrink-0 rounded-md bg-white p-0.5 ring-1 ring-zinc-200 dark:ring-zinc-700" />
+        <img src={logoMark} alt="" className="size-8 shrink-0 rounded-md bg-white p-0.5 ring-1 ring-slate-200 dark:ring-slate-700" />
         {!collapsed && <span className="truncate font-bold">CRM عرفان</span>}
       </div>
       <NavGroup
@@ -102,7 +102,7 @@ export function Layout() {
       <button
         type="button"
         onClick={toggle}
-        className="mt-auto hidden items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-500 hover:bg-zinc-100 lg:flex dark:hover:bg-zinc-800"
+        className="mt-auto hidden items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 lg:flex dark:hover:bg-slate-800"
         aria-label={collapsed ? "باز کردن منو" : "جمع کردن منو"}
       >
         {icon(collapsed ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6")}
@@ -115,7 +115,7 @@ export function Layout() {
     <div className="flex h-dvh">
       <aside
         className={cn(
-          "hidden shrink-0 border-l border-zinc-200 bg-white transition-[width] duration-200 lg:block dark:border-zinc-800 dark:bg-zinc-900",
+          "hidden shrink-0 border-l border-slate-200 bg-white transition-[width] duration-200 lg:block dark:border-slate-800 dark:bg-slate-900",
           collapsed ? "w-16" : "w-64",
         )}
       >
@@ -124,7 +124,7 @@ export function Layout() {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="animate-fade-in absolute inset-y-0 right-0 w-64 bg-white dark:bg-zinc-900">{sidebar}</aside>
+          <aside className="animate-fade-in absolute inset-y-0 right-0 w-64 bg-white dark:bg-slate-900">{sidebar}</aside>
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -153,7 +153,7 @@ export function Layout() {
 function NavGroup({ title, items, collapsed, onNavigate }: { title?: string; items: NavItem[]; collapsed: boolean; onNavigate: () => void }) {
   return (
     <div className="space-y-1">
-      {title && !collapsed && <p className="px-3 text-xs font-medium text-zinc-400">{title}</p>}
+      {title && !collapsed && <p className="px-3 text-xs font-medium text-slate-400">{title}</p>}
       {items.map((item) => (
         <NavLink
           key={item.to}
@@ -166,7 +166,7 @@ function NavGroup({ title, items, collapsed, onNavigate }: { title?: string; ite
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
               isActive
                 ? "bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-100"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800",
             )
           }
         >
@@ -202,8 +202,8 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-zinc-200 bg-white px-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <button type="button" className="rounded-md p-1.5 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800" onClick={onMenu} aria-label="منو">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
+      <button type="button" className="rounded-md p-1.5 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800" onClick={onMenu} aria-label="منو">
         {icon("M4 6h16M4 12h16M4 18h16")}
       </button>
       <div className="flex-1" />
@@ -211,7 +211,7 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
           aria-expanded={open}
         >
           <span className="flex size-8 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700">
@@ -221,17 +221,17 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
         </button>
         {open && (
           <div
-            className="animate-fade-in absolute left-0 top-12 z-30 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+            className="animate-fade-in absolute left-0 top-12 z-30 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-800 dark:bg-slate-900"
             onMouseLeave={() => setOpen(false)}
           >
-            <p className="px-2 pb-2 text-xs text-zinc-500 ltr">{me.username}</p>
-            <button type="button" className="w-full rounded-md px-2 py-2 text-right text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800" onClick={() => { setOpen(false); navigate("/profile"); }}>
+            <p className="px-2 pb-2 text-xs text-slate-500 ltr">{me.username}</p>
+            <button type="button" className="w-full rounded-md px-2 py-2 text-right text-sm hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => { setOpen(false); navigate("/profile"); }}>
               پروفایل و رمز عبور
             </button>
             {(pwa.canInstall || pwa.iosHint) && (
               <button
                 type="button"
-                className="w-full rounded-md px-2 py-2 text-right text-sm font-medium text-brand-600 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="w-full rounded-md px-2 py-2 text-right text-sm font-medium text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800"
                 onClick={() => {
                   setOpen(false);
                   if (pwa.canInstall) void pwa.install();
@@ -241,19 +241,19 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
                 نصب برنامه روی دستگاه
               </button>
             )}
-            <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-            <p className="px-2 py-1 text-xs text-zinc-400">تم</p>
+            <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+            <p className="px-2 py-1 text-xs text-slate-400">تم</p>
             {(Object.keys(THEME_LABELS) as Theme[]).map((t) => (
               <button
                 key={t}
                 type="button"
-                className={cn("w-full rounded-md px-2 py-1.5 text-right text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800", me.theme === t && "font-semibold text-brand-600")}
+                className={cn("w-full rounded-md px-2 py-1.5 text-right text-sm hover:bg-slate-100 dark:hover:bg-slate-800", me.theme === t && "font-semibold text-brand-600")}
                 onClick={() => changeTheme(t)}
               >
                 {THEME_LABELS[t]}
               </button>
             ))}
-            <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+            <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
             <button
               type="button"
               className="w-full rounded-md px-2 py-2 text-right text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"

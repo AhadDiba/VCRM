@@ -88,7 +88,7 @@ export function TaskDetailPage() {
 
   return (
     <div>
-      <nav className="mb-3 text-sm text-zinc-500" aria-label="مسیر">
+      <nav className="mb-3 text-sm text-slate-500" aria-label="مسیر">
         <Link to="/tasks" className="hover:text-brand-600">تسک‌ها</Link>
         <span className="mx-2">/</span>
         <span>{t.project.name}</span>
@@ -127,9 +127,9 @@ export function TaskDetailPage() {
           <Card className="p-5">
             <h2 className="mb-3 font-semibold">توضیحات</h2>
             {t.description ? (
-              <p className="whitespace-pre-line text-sm leading-7 text-zinc-700 dark:text-zinc-300">{t.description}</p>
+              <p className="whitespace-pre-line text-sm leading-7 text-slate-700 dark:text-slate-300">{t.description}</p>
             ) : (
-              <p className="text-sm text-zinc-400">توضیحی ثبت نشده است.</p>
+              <p className="text-sm text-slate-400">توضیحی ثبت نشده است.</p>
             )}
           </Card>
 
@@ -141,14 +141,14 @@ export function TaskDetailPage() {
               {reports.data?.map((r) => (
                 <li key={r.id} className="flex gap-3">
                   <Avatar person={r.author} size="md" />
-                  <div className="min-w-0 flex-1 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
+                  <div className="min-w-0 flex-1 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
                     <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-sm">
                         <span className="font-medium">{r.author.full_name}</span>
-                        <span className="text-zinc-500"> · گزارش کار </span>
+                        <span className="text-slate-500"> · گزارش کار </span>
                         <time className="font-medium" dateTime={r.work_date}>{formatDayLong(r.work_date)}</time>
                       </span>
-                      <time className="text-xs text-zinc-400" dateTime={r.created_at} title={`ثبت: ${formatDateTime(r.created_at)}`}>ثبت {formatRelative(r.created_at)}</time>
+                      <time className="text-xs text-slate-400" dateTime={r.created_at} title={`ثبت: ${formatDateTime(r.created_at)}`}>ثبت {formatRelative(r.created_at)}</time>
                     </div>
                     <p className="whitespace-pre-line text-sm leading-7">{r.body}</p>
                     {r.attachments.length > 0 && <AttachmentList items={r.attachments} compact />}
@@ -162,10 +162,10 @@ export function TaskDetailPage() {
           <Card className="p-5">
             <h2 className="mb-4 font-semibold">تاریخچه وضعیت</h2>
             {history.isLoading && <Skeleton className="h-20" />}
-            <ol className="relative space-y-4 border-r border-zinc-200 pr-5 dark:border-zinc-800">
+            <ol className="relative space-y-4 border-r border-slate-200 pr-5 dark:border-slate-800">
               {history.data?.map((h) => (
                 <li key={h.id} className="relative">
-                  <span className="absolute -right-[1.65rem] top-1.5 size-2.5 rounded-full bg-brand-600 ring-4 ring-white dark:ring-zinc-900" />
+                  <span className="absolute -right-[1.65rem] top-1.5 size-2.5 rounded-full bg-brand-600 ring-4 ring-white dark:ring-slate-900" />
                   <p className="text-sm">
                     <span className="font-medium">{h.changed_by.full_name}</span>{" "}
                     {h.from_status ? (
@@ -175,7 +175,7 @@ export function TaskDetailPage() {
                     )}
                   </p>
                   {h.note && <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">{h.note}</p>}
-                  <time className="text-xs text-zinc-400" dateTime={h.created_at}>{formatDateTime(h.created_at)}</time>
+                  <time className="text-xs text-slate-400" dateTime={h.created_at}>{formatDateTime(h.created_at)}</time>
                 </li>
               ))}
             </ol>
@@ -197,10 +197,10 @@ export function TaskDetailPage() {
                   </ul>
                 )}
               </Detail>
-              <Detail label="مهلت"><DueDate task={t} />{t.due_at && <span className="block text-xs text-zinc-400">{formatDateTime(t.due_at)}</span>}</Detail>
-              <Detail label="ایجادکننده">{t.created_by.full_name} · <span className="text-zinc-500">{formatRelative(t.created_at)}</span></Detail>
+              <Detail label="مهلت"><DueDate task={t} />{t.due_at && <span className="block text-xs text-slate-400">{formatDateTime(t.due_at)}</span>}</Detail>
+              <Detail label="ایجادکننده">{t.created_by.full_name} · <span className="text-slate-500">{formatRelative(t.created_at)}</span></Detail>
               {t.approved_by && t.approved_at && (
-                <Detail label="تأییدکننده">{t.approved_by.full_name} · <span className="text-zinc-500">{formatDateTime(t.approved_at)}</span></Detail>
+                <Detail label="تأییدکننده">{t.approved_by.full_name} · <span className="text-slate-500">{formatDateTime(t.approved_at)}</span></Detail>
               )}
             </dl>
           </Card>
@@ -213,7 +213,7 @@ export function TaskDetailPage() {
           <Card className="p-5">
             <h2 className="mb-3 font-semibold">پیوست‌ها</h2>
             {attachments.isLoading && <Skeleton className="h-12" />}
-            {attachments.data?.length === 0 && <p className="text-sm text-zinc-400">پیوستی وجود ندارد.</p>}
+            {attachments.data?.length === 0 && <p className="text-sm text-slate-400">پیوستی وجود ندارد.</p>}
             {attachments.data && attachments.data.length > 0 && <AttachmentList items={attachments.data} />}
             {p.can_attach && <AttachmentUploader taskId={id} onDone={() => refreshAll()} />}
           </Card>
@@ -248,7 +248,7 @@ export function TaskDetailPage() {
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="mb-1 text-xs text-zinc-500">{label}</dt>
+      <dt className="mb-1 text-xs text-slate-500">{label}</dt>
       <dd>{children}</dd>
     </div>
   );
@@ -315,7 +315,7 @@ function ProgressEditor({ task, onSaved }: { task: TaskDetail; onSaved: (t: Task
     return (
       <div className="flex items-center gap-3">
         <ProgressBar value={task.progress} className="flex-1" />
-        <span className="text-sm text-zinc-500">{toFaDigits(task.progress)}٪</span>
+        <span className="text-sm text-slate-500">{toFaDigits(task.progress)}٪</span>
       </div>
     );
   }
@@ -348,12 +348,12 @@ function AttachmentList({ items, compact }: { items: TaskAttachment[]; compact?:
         <li key={a.id}>
           <a
             href={a.download_url}
-            className="flex items-center gap-2 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-sm hover:border-brand-500 hover:text-brand-700 dark:border-zinc-700 dark:hover:text-brand-100"
+            className="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm hover:border-brand-500 hover:text-brand-700 dark:border-slate-700 dark:hover:text-brand-100"
             download
           >
             <span aria-hidden>📎</span>
             <span className="min-w-0 flex-1 truncate" dir="auto">{a.original_name}</span>
-            <span className="shrink-0 text-xs text-zinc-400">{fileSize(a.size)}</span>
+            <span className="shrink-0 text-xs text-slate-400">{fileSize(a.size)}</span>
           </a>
         </li>
       ))}
@@ -397,13 +397,13 @@ function FilePicker({ files, onChange, inputId }: { files: File[]; onChange: (f:
       <label htmlFor={inputId} className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-brand-600 hover:underline">
         📎 افزودن فایل
       </label>
-      {meta.data && <span className="ms-2 text-xs text-zinc-400">حداکثر {toFaDigits(meta.data.max_upload_mb)} مگابایت برای هر فایل</span>}
+      {meta.data && <span className="ms-2 text-xs text-slate-400">حداکثر {toFaDigits(meta.data.max_upload_mb)} مگابایت برای هر فایل</span>}
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-800">
+            <li key={`${f.name}-${i}`} className="flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs dark:bg-slate-800">
               <span dir="auto">{f.name}</span>
-              <button type="button" aria-label={`حذف ${f.name}`} className="text-zinc-500 hover:text-red-600" onClick={() => onChange(files.filter((_, j) => j !== i))}>✕</button>
+              <button type="button" aria-label={`حذف ${f.name}`} className="text-slate-500 hover:text-red-600" onClick={() => onChange(files.filter((_, j) => j !== i))}>✕</button>
             </li>
           ))}
         </ul>
@@ -440,7 +440,7 @@ function ReportForm({ taskId, onDone }: { taskId: string; onDone: () => void }) 
 
   return (
     <form
-      className="mt-5 space-y-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+      className="mt-5 space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800"
       onSubmit={(e) => {
         e.preventDefault();
         if (!body.trim()) return setError("متن گزارش الزامی است.");
@@ -478,7 +478,7 @@ function AttachmentUploader({ taskId, onDone }: { taskId: string; onDone: () => 
     },
   });
   return (
-    <div className="mt-4 space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+    <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
       <FilePicker files={files} onChange={setFiles} inputId="task-files" />
       {files.length > 0 && <Button size="sm" loading={upload.isPending} onClick={() => upload.mutate()}>بارگذاری</Button>}
     </div>

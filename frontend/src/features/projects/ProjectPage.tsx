@@ -60,12 +60,12 @@ export function ProjectPage() {
           </div>
           {tools.isLoading && <Skeleton className="h-24" />}
           {tools.data?.length === 0 && <EmptyState title="ابزاری در این پروژه نیست" />}
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {tools.data?.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{h.tool.name}{h.tool.serial && <>{" "}<bdi dir="ltr" className="text-xs font-normal text-zinc-400">{h.tool.serial}</bdi></>}</p>
-                  <p className="text-xs text-zinc-500">تحویل {h.holder.full_name} از {formatDay(h.handed_on)}</p>
+                  <p className="truncate font-medium">{h.tool.name}{h.tool.serial && <>{" "}<bdi dir="ltr" className="text-xs font-normal text-slate-400">{h.tool.serial}</bdi></>}</p>
+                  <p className="text-xs text-slate-500">تحویل {h.holder.full_name} از {formatDay(h.handed_on)}</p>
                 </div>
               </li>
             ))}
@@ -79,12 +79,12 @@ export function ProjectPage() {
             </div>
             {deliveries.isLoading && <Skeleton className="h-24" />}
             {deliveries.data?.results.length === 0 && <EmptyState title="کالایی برای این پروژه ثبت نشده است" />}
-            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {deliveries.data?.results.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium"><bdi>{d.item_name}</bdi> <span className="text-zinc-500">— {formatQuantity(d)}</span></p>
-                    <p className="text-xs text-zinc-500">به {d.recipient.full_name}، {formatDay(d.delivered_on)}</p>
+                    <p className="truncate font-medium"><bdi>{d.item_name}</bdi> <span className="text-slate-500">— {formatQuantity(d)}</span></p>
+                    <p className="text-xs text-slate-500">به {d.recipient.full_name}، {formatDay(d.delivered_on)}</p>
                   </div>
                   <DeliveryStatusBadge status={d.status} label={d.status_label} />
                 </li>
@@ -98,15 +98,15 @@ export function ProjectPage() {
           <h2 className="mb-4 font-semibold">اعضا</h2>
           {members.isLoading && <Skeleton className="h-24" />}
           {members.data?.length === 0 && <EmptyState title="هنوز عضوی ندارد" />}
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {members.data?.map((m) => (
               <li key={m.id} className="flex items-center gap-3 py-2.5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold dark:bg-zinc-800">
+                <span className="flex size-8 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold dark:bg-slate-800">
                   {m.full_name.charAt(0)}
                 </span>
                 <div>
                   <p className="text-sm font-medium">{m.full_name}</p>
-                  <p className="ltr text-xs text-zinc-500">{m.username}</p>
+                  <p className="ltr text-xs text-slate-500">{m.username}</p>
                 </div>
               </li>
             ))}
@@ -120,8 +120,8 @@ export function ProjectPage() {
             {activity.data?.map((a) => (
               <li key={a.id} className="text-sm">
                 <span className="font-medium">{a.actor_name || "سیستم"}</span>{" "}
-                <span className="text-zinc-600 dark:text-zinc-400">{a.action_label}</span>
-                <p className="text-xs text-zinc-400">{formatRelative(a.created_at)}</p>
+                <span className="text-slate-600 dark:text-slate-400">{a.action_label}</span>
+                <p className="text-xs text-slate-400">{formatRelative(a.created_at)}</p>
               </li>
             ))}
           </ul>

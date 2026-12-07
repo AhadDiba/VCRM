@@ -90,7 +90,7 @@ export function UserFormModal({ user, projects, onClose }: Props) {
           </Field>
         )}
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">پروژه‌ها</legend>
+          <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">پروژه‌ها</legend>
           <div className="grid grid-cols-2 gap-2">
             {projects.map((d) => (
               <Checkbox key={d.id} label={d.name} checked={form.project_ids.includes(d.id)} onChange={(on) => toggleProject(d.id, on)} />

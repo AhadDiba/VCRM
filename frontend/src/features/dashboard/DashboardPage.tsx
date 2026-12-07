@@ -50,17 +50,17 @@ export function DashboardPage() {
               <Card className="p-5">
                 <h2 className="mb-4 font-semibold">{data.role === "admin" ? "پروژه‌ها" : "پروژه‌های من"}</h2>
                 {data.projects.length === 0 ? (
-                  <p className="text-sm text-zinc-500">عضو هیچ پروژه‌ای نیستید.</p>
+                  <p className="text-sm text-slate-500">عضو هیچ پروژه‌ای نیستید.</p>
                 ) : (
                   <ul className="space-y-1">
                     {data.projects.map((d) => (
                       <li key={d.id}>
                         <Link
                           to={`/projects/${d.id}`}
-                          className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
                           <span>{d.name}</span>
-                          <span className="text-xs text-zinc-500">{formatNumber(d.member_count)} عضو</span>
+                          <span className="text-xs text-slate-500">{formatNumber(d.member_count)} عضو</span>
                         </Link>
                       </li>
                     ))}
@@ -74,8 +74,8 @@ export function DashboardPage() {
                     {data.recent_activity.map((a) => (
                       <li key={a.id} className="text-sm">
                         <span className="font-medium">{a.actor_name || "سیستم"}</span>{" "}
-                        <span className="text-zinc-600 dark:text-zinc-400">{a.action_label}</span>
-                        <p className="text-xs text-zinc-400">{formatRelative(a.created_at)}</p>
+                        <span className="text-slate-600 dark:text-slate-400">{a.action_label}</span>
+                        <p className="text-xs text-slate-400">{formatRelative(a.created_at)}</p>
                       </li>
                     ))}
                   </ul>
@@ -95,8 +95,8 @@ function AnnouncementsBoard({ items }: { items: Announcement[] }) {
   if (items.length === 0) return null;
   const visible = showAll ? items : items.slice(0, 4);
   return (
-    <section aria-labelledby="announcements-title" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 dark:border-amber-500/30 dark:bg-amber-500/5">
-      <h2 id="announcements-title" className="mb-3 flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
+    <section aria-labelledby="announcements-title" className="rounded-2xl border border-brand-200 bg-brand-50/70 p-4 sm:p-5 dark:border-brand-500/30 dark:bg-brand-500/5">
+      <h2 id="announcements-title" className="mb-3 flex items-center gap-2 font-bold text-brand-800 dark:text-brand-200">
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
           <path d="M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6" />
         </svg>
@@ -110,7 +110,7 @@ function AnnouncementsBoard({ items }: { items: Announcement[] }) {
         ))}
       </div>
       {items.length > 4 && (
-        <button type="button" className="mt-3 text-sm font-medium text-amber-800 hover:underline dark:text-amber-200" onClick={() => setShowAll((v) => !v)}>
+        <button type="button" className="mt-3 text-sm font-medium text-brand-700 hover:underline dark:text-brand-200" onClick={() => setShowAll((v) => !v)}>
           {showAll ? "نمایش کمتر" : `نمایش همه اعلانات (${formatNumber(items.length)})`}
         </button>
       )}
@@ -163,9 +163,9 @@ function TaskSection({ tasks }: { tasks: TaskSummary }) {
 function Stat({ label, value, sub, to, danger }: { label: string; value: number; sub?: string; to?: string; danger?: boolean }) {
   const content = (
     <Card className="h-full p-4 transition-colors hover:border-brand-500/50">
-      <p className="text-sm text-zinc-500">{label}</p>
+      <p className="text-sm text-slate-500">{label}</p>
       <p className={danger ? "mt-2 text-2xl font-bold text-red-600 dark:text-red-400" : "mt-2 text-2xl font-bold"}>{formatNumber(value)}</p>
-      {sub && <p className="mt-1 text-xs text-zinc-400">{sub}</p>}
+      {sub && <p className="mt-1 text-xs text-slate-400">{sub}</p>}
     </Card>
   );
   return to ? <Link to={to}>{content}</Link> : content;

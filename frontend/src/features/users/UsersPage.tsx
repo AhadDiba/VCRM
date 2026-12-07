@@ -51,7 +51,7 @@ export function UsersPage() {
         actions={<Button onClick={() => setEditing("new")}>کاربر جدید</Button>}
       />
       <Card>
-        <div className="flex flex-wrap gap-3 border-b border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="flex flex-wrap gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
           <Input
             className="max-w-xs"
             placeholder="جستجوی نام یا نام کاربری…"
@@ -60,7 +60,7 @@ export function UsersPage() {
           />
           <select
             aria-label="فیلتر پروژه"
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
             value={project}
             onChange={(e) => { setProject(e.target.value); setPage(1); }}
           >
@@ -69,7 +69,7 @@ export function UsersPage() {
           </select>
           <select
             aria-label="فیلتر وضعیت"
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
             value={status}
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
           >
@@ -87,7 +87,7 @@ export function UsersPage() {
         {users.data && users.data.results.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-zinc-50 text-right text-xs text-zinc-500 dark:bg-zinc-900/50">
+              <thead className="bg-slate-50 text-right text-xs text-slate-500 dark:bg-slate-900/50">
                 <tr>
                   <th className="px-4 py-3 font-medium">نام</th>
                   <th className="px-4 py-3 font-medium">نام کاربری</th>
@@ -98,22 +98,22 @@ export function UsersPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {users.data.results.map((u) => (
-                  <tr key={u.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                  <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3 font-medium">
                       {u.full_name}
                       {u.is_super_admin && <span className="ms-2"><Badge tone="brand">مدیر کل</Badge></span>}
                     </td>
-                    <td className="px-4 py-3 ltr text-zinc-600 dark:text-zinc-400">{u.username}</td>
+                    <td className="px-4 py-3 ltr text-slate-600 dark:text-slate-400">{u.username}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
-                        {u.projects.length ? u.projects.map((d) => <Badge key={d.id}>{d.name}</Badge>) : <span className="text-zinc-400">—</span>}
+                        {u.projects.length ? u.projects.map((d) => <Badge key={d.id}>{d.name}</Badge>) : <span className="text-slate-400">—</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3">{u.is_active ? <Badge tone="green">فعال</Badge> : <Badge tone="red">غیرفعال</Badge>}</td>
-                    <td className="px-4 py-3 text-zinc-500">{u.last_login ? formatRelative(u.last_login) : "هرگز"}</td>
-                    <td className="px-4 py-3 text-zinc-500">{formatDate(u.created_at)}</td>
+                    <td className="px-4 py-3 text-slate-500">{u.last_login ? formatRelative(u.last_login) : "هرگز"}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatDate(u.created_at)}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="ghost" onClick={() => setEditing(u)}>ویرایش</Button>

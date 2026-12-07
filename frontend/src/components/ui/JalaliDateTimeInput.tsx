@@ -12,7 +12,7 @@ interface Props {
 }
 
 const select =
-  "h-10 rounded-lg border border-zinc-300 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 focus:border-brand-500 focus:outline-none";
+  "h-10 rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900 focus:border-brand-500 focus:outline-none";
 
 /** ورودی تاریخ و ساعت شمسی. خروجی همیشه ISO میلادی است. */
 export function JalaliDateTimeInput({ id, value, onChange, allowEmpty, invalid }: Props) {
@@ -35,7 +35,7 @@ export function JalaliDateTimeInput({ id, value, onChange, allowEmpty, invalid }
       <button
         id={id}
         type="button"
-        className="h-10 rounded-lg border border-dashed border-zinc-300 px-3 text-sm text-zinc-500 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        className="h-10 rounded-lg border border-dashed border-slate-300 px-3 text-sm text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
         onClick={() => update({})}
       >
         تعیین تاریخ
@@ -66,7 +66,7 @@ export function JalaliDateTimeInput({ id, value, onChange, allowEmpty, invalid }
           if (y >= 1300 && y <= 1500) update({ year: y });
         }}
       />
-      <span className="text-sm text-zinc-500">ساعت</span>
+      <span className="text-sm text-slate-500">ساعت</span>
       <input
         aria-label="ساعت و دقیقه"
         type="time"
@@ -81,7 +81,7 @@ export function JalaliDateTimeInput({ id, value, onChange, allowEmpty, invalid }
       {allowEmpty && (
         <button
           type="button"
-          className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+          className="text-sm text-slate-500 underline-offset-4 hover:underline"
           onClick={() => {
             setParts(null);
             onChange(null);

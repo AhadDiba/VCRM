@@ -13,11 +13,18 @@
 
 @theme {
   --font-sans: "Vazirmatn", system-ui, sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+  /* رنگ‌های برند از لوگوی فارانوآوران افراز پرداز: از آبی آسمانی تا سرمه‌ای */
+  --color-brand-50: #eef6fc;
+  --color-brand-100: #d9ecf9;
+  --color-brand-200: #b5daf3;
+  --color-brand-300: #84c3ea;
+  --color-brand-400: #5aa3d6;
+  --color-brand-500: #3f80bf;
+  --color-brand-600: #335f9f;
+  --color-brand-700: #2b4f86;
+  --color-brand-800: #243f6b;
+  --color-brand-900: #1d3254;
+  --color-brand-sky: #76d3fa;
 }
 
 @layer base {
@@ -28,7 +35,7 @@
     font-feature-settings: "ss01";
   }
   body {
-    @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
   }
   input[dir="ltr"],
   .ltr {

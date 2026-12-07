@@ -21,7 +21,7 @@ const STATUS_TONE: Record<TaskStatus, "gray" | "brand" | "amber" | "green" | "re
 };
 
 const PRIORITY_STYLE: Record<TaskPriority, string> = {
-  low: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  low: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
   medium: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
   high: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
   urgent: "bg-red-600 text-white dark:bg-red-500",
@@ -40,9 +40,9 @@ export function PriorityBadge({ priority, label }: { priority: TaskPriority; lab
 }
 
 export function DueDate({ task }: { task: Pick<Task, "due_at" | "is_overdue"> }) {
-  if (!task.due_at) return <span className="text-zinc-400">بدون مهلت</span>;
+  if (!task.due_at) return <span className="text-slate-400">بدون مهلت</span>;
   return (
-    <span className={cn(task.is_overdue ? "font-medium text-red-600 dark:text-red-400" : "text-zinc-600 dark:text-zinc-400")}>
+    <span className={cn(task.is_overdue ? "font-medium text-red-600 dark:text-red-400" : "text-slate-600 dark:text-slate-400")}>
       {task.is_overdue && "عقب‌افتاده · "}
       {formatDate(task.due_at)}
     </span>
@@ -52,7 +52,7 @@ export function DueDate({ task }: { task: Pick<Task, "due_at" | "is_overdue"> })
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div
-      className={cn("h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800", className)}
+      className={cn("h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800", className)}
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
@@ -69,7 +69,7 @@ export function Avatar({ person, size = "sm" }: { person: Person; size?: "sm" | 
     <span
       title={person.full_name}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 ring-2 ring-white dark:bg-brand-500/20 dark:text-brand-100 dark:ring-zinc-900",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 ring-2 ring-white dark:bg-brand-500/20 dark:text-brand-100 dark:ring-slate-900",
         size === "sm" ? "size-7 text-xs" : "size-9 text-sm",
       )}
     >
@@ -80,7 +80,7 @@ export function Avatar({ person, size = "sm" }: { person: Person; size?: "sm" | 
 
 export function Assignees({ task }: { task: Pick<Task, "assignment_type" | "assignees" | "project"> }) {
   if (task.assignment_type === "project") {
-    return <span className="text-xs text-zinc-500">کل پروژه {task.project.name}</span>;
+    return <span className="text-xs text-slate-500">کل پروژه {task.project.name}</span>;
   }
   const shown = task.assignees.slice(0, 3);
   const rest = task.assignees.length - shown.length;
@@ -90,7 +90,7 @@ export function Assignees({ task }: { task: Pick<Task, "assignment_type" | "assi
         <Avatar key={p.id} person={p} />
       ))}
       {rest > 0 && (
-        <span className="inline-flex size-7 items-center justify-center rounded-full bg-zinc-200 text-xs ring-2 ring-white dark:bg-zinc-700 dark:ring-zinc-900">
+        <span className="inline-flex size-7 items-center justify-center rounded-full bg-slate-200 text-xs ring-2 ring-white dark:bg-slate-700 dark:ring-slate-900">
           +{toFaDigits(rest)}
         </span>
       )}
@@ -103,7 +103,7 @@ export function TaskCard({ task }: { task: Task }) {
   return (
     <Link
       to={`/tasks/${task.id}`}
-      className="group flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-brand-500/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+      className="group flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-500/50 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex items-center justify-between gap-2">
         <PriorityBadge priority={task.priority} label={task.priority_label} />
@@ -111,30 +111,30 @@ export function TaskCard({ task }: { task: Task }) {
       </div>
       <div className="min-h-[3.5rem]">
         <h3 className="line-clamp-2 font-semibold leading-7 group-hover:text-brand-700 dark:group-hover:text-brand-100">{task.title}</h3>
-        {task.description && <p className="mt-1 line-clamp-2 text-sm leading-6 text-zinc-500">{task.description}</p>}
+        {task.description && <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-500">{task.description}</p>}
       </div>
       {task.last_report && (
-        <p className="truncate rounded-lg bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-400">
+        <p className="truncate rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">
           <span className="font-medium">{task.last_report.author_name}</span>
-          {task.last_report.work_date && <span className="text-zinc-400"> ({formatDay(task.last_report.work_date)})</span>}
+          {task.last_report.work_date && <span className="text-slate-400"> ({formatDay(task.last_report.work_date)})</span>}
           <span className="font-medium">:</span> {task.last_report.body}
         </p>
       )}
       <div className="mt-auto space-y-3">
         <div className="flex items-center gap-2">
           <ProgressBar value={task.progress} className="flex-1" />
-          <span className="text-xs text-zinc-500">{toFaDigits(task.progress)}٪</span>
+          <span className="text-xs text-slate-500">{toFaDigits(task.progress)}٪</span>
         </div>
         <div className="flex items-center justify-between gap-2 text-xs">
           <Assignees task={task} />
           <div className="flex items-center gap-3">
             {task.attachment_count > 0 && (
-              <span className="text-zinc-500" title="پیوست‌ها">📎 {formatNumber(task.attachment_count)}</span>
+              <span className="text-slate-500" title="پیوست‌ها">📎 {formatNumber(task.attachment_count)}</span>
             )}
             <DueDate task={task} />
           </div>
         </div>
-        <p className="text-xs text-zinc-400">{task.project.name}</p>
+        <p className="text-xs text-slate-400">{task.project.name}</p>
       </div>
     </Link>
   );
@@ -145,11 +145,11 @@ export function TaskRow({ task }: { task: Task }) {
   return (
     <Link
       to={`/tasks/${task.id}`}
-      className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800"
     >
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{task.title}</p>
-        <p className="mt-0.5 text-xs text-zinc-500">
+        <p className="mt-0.5 text-xs text-slate-500">
           {task.project.name} · <DueDate task={task} />
         </p>
       </div>

@@ -78,7 +78,7 @@ function ToolsPage() {
       {!!list.data?.results.length && (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
+            <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3 text-start font-medium">ابزار</th>
                 <th className="px-4 py-3 text-start font-medium">وضعیت</th>
@@ -87,12 +87,12 @@ function ToolsPage() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {list.data.results.map((t) => (
                 <tr key={t.id}>
                   <td className="px-4 py-3">
                     <p className="font-medium">{t.name}</p>
-                    {t.serial && <p className="ltr text-start text-xs text-zinc-400">{t.serial}</p>}
+                    {t.serial && <p className="ltr text-start text-xs text-slate-400">{t.serial}</p>}
                   </td>
                   <td className="px-4 py-3">
                     {!t.is_active ? <Badge tone="red">غیرفعال</Badge> : t.current ? <Badge tone="brand">تحویل‌شده</Badge> : <Badge tone="green">در انبار</Badge>}
@@ -101,7 +101,7 @@ function ToolsPage() {
                     {t.current ? (
                       <>
                         <p>{t.current.holder.full_name}</p>
-                        <p className="text-xs text-zinc-500">از {formatDay(t.current.handed_on)}</p>
+                        <p className="text-xs text-slate-500">از {formatDay(t.current.handed_on)}</p>
                       </>
                     ) : "—"}
                   </td>
@@ -265,7 +265,7 @@ function ReturnModal({ tool, onClose }: { tool: Tool; onClose: () => void }) {
       footer={<><Button loading={save.isPending} disabled={!form.returned_on} onClick={() => save.mutate()}>ثبت بازگشت</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}
     >
       {tool.current && (
-        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
           الان تحویل {tool.current.holder.full_name} در پروژه {tool.current.project.name} از {formatDay(tool.current.handed_on)}
         </p>
       )}
@@ -297,22 +297,22 @@ function HandoverList({ rows, showHolder }: { rows: ToolHandover[]; showHolder?:
   return (
     <ol className="space-y-3">
       {rows.map((h) => (
-        <li key={h.id} className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+        <li key={h.id} className="rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium">
               {showHolder ? h.holder.full_name : h.tool.name}
-              <span className="font-normal text-zinc-500"> · پروژه {h.project.name}</span>
+              <span className="font-normal text-slate-500"> · پروژه {h.project.name}</span>
             </p>
             {h.returned_on ? <Badge>بازگشته</Badge> : <Badge tone="brand">در دست</Badge>}
           </div>
-          <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-slate-600 dark:text-slate-400">
             تحویل: {formatDay(h.handed_on)} توسط {h.handed_by.full_name}
-            {h.note && <span className="text-zinc-500"> — {h.note}</span>}
+            {h.note && <span className="text-slate-500"> — {h.note}</span>}
           </p>
           {h.returned_on && (
-            <p className="text-zinc-600 dark:text-zinc-400">
+            <p className="text-slate-600 dark:text-slate-400">
               بازگشت: {formatDay(h.returned_on)}{h.returned_by && <> توسط {h.returned_by.full_name}</>}
-              {h.return_note && <span className="text-zinc-500"> — {h.return_note}</span>}
+              {h.return_note && <span className="text-slate-500"> — {h.return_note}</span>}
             </p>
           )}
         </li>
@@ -333,7 +333,7 @@ function MyToolsPage() {
       <HandoverList rows={current.data ?? []} />
       {!!past.data?.length && (
         <>
-          <h2 className="mb-3 mt-8 font-semibold text-zinc-600 dark:text-zinc-400">ابزارهایی که برگردانده‌اید</h2>
+          <h2 className="mb-3 mt-8 font-semibold text-slate-600 dark:text-slate-400">ابزارهایی که برگردانده‌اید</h2>
           <HandoverList rows={past.data} />
         </>
       )}

@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               "animate-fade-in pointer-events-auto rounded-lg px-4 py-3 text-sm text-white shadow-lg",
               t.kind === "success" && "bg-emerald-600",
               t.kind === "error" && "bg-red-600",
-              t.kind === "info" && "bg-zinc-800",
+              t.kind === "info" && "bg-slate-800",
             )}
           >
             {t.message}

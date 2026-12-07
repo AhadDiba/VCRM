@@ -72,7 +72,7 @@ export function TasksPage() {
         description={tasks.data ? `${formatNumber(tasks.data.count)} تسک` : undefined}
         actions={
           <>
-            <div className="flex rounded-lg border border-zinc-300 p-0.5 dark:border-zinc-700" role="group" aria-label="نوع نمایش">
+            <div className="flex rounded-lg border border-slate-300 p-0.5 dark:border-slate-700" role="group" aria-label="نوع نمایش">
               {(["cards", "table"] as const).map((v) => (
                 <button
                   key={v}
@@ -81,7 +81,7 @@ export function TasksPage() {
                   onClick={() => changeView(v)}
                   className={cn(
                     "rounded-md px-3 py-1.5 text-sm",
-                    view === v ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400",
+                    view === v ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 dark:text-slate-400",
                   )}
                 >
                   {v === "cards" ? "کارت" : "جدول"}
@@ -121,7 +121,7 @@ export function TasksPage() {
                 { value: "created_at", label: "قدیمی‌ترین" },
               ]}
             />
-            <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+            <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <Toggle label="فقط کارهای من" checked={filters.assignee === "me"} onChange={(on) => setFilter("assignee", on ? "me" : "")} />
               <Toggle label="فقط باز (تأییدنشده)" checked={filters.open === "true"} onChange={(on) => setFilter("open", on ? "true" : "")} />
               <Toggle label="فقط عقب‌افتاده" checked={filters.overdue === "true"} onChange={(on) => setFilter("overdue", on ? "true" : "")} />
@@ -175,7 +175,7 @@ function TaskTable({ tasks }: { tasks: Task[] }) {
   return (
     <Card className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-right text-xs text-zinc-500 dark:bg-zinc-900/50">
+        <thead className="bg-slate-50 text-right text-xs text-slate-500 dark:bg-slate-900/50">
           <tr>
             <th className="px-4 py-3 font-medium">عنوان</th>
             <th className="px-4 py-3 font-medium">پروژه</th>
@@ -186,13 +186,13 @@ function TaskTable({ tasks }: { tasks: Task[] }) {
             <th className="px-4 py-3 font-medium">پیشرفت</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
           {tasks.map((t) => (
-            <tr key={t.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+            <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
               <td className="max-w-xs px-4 py-3">
                 <Link to={`/tasks/${t.id}`} className="line-clamp-1 font-medium hover:text-brand-600">{t.title}</Link>
               </td>
-              <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{t.project.name}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{t.project.name}</td>
               <td className="px-4 py-3"><Assignees task={t} /></td>
               <td className="px-4 py-3"><PriorityBadge priority={t.priority} label={t.priority_label} /></td>
               <td className="px-4 py-3"><StatusBadge status={t.status} label={t.status_label} /></td>
@@ -200,7 +200,7 @@ function TaskTable({ tasks }: { tasks: Task[] }) {
               <td className="px-4 py-3">
                 <div className="flex w-28 items-center gap-2">
                   <ProgressBar value={t.progress} className="flex-1" />
-                  <span className="text-xs text-zinc-500">{toFaDigits(t.progress)}٪</span>
+                  <span className="text-xs text-slate-500">{toFaDigits(t.progress)}٪</span>
                 </div>
               </td>
             </tr>
@@ -218,7 +218,7 @@ function FilterSelect({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-medium text-zinc-500">{label}</span>
+      <span className="text-xs font-medium text-slate-500">{label}</span>
       <Select className="w-full" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{placeholder}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

@@ -46,7 +46,7 @@ export function AnnouncementsAdminPage() {
         {list.isLoading && <div className="p-4"><Skeleton className="h-32" /></div>}
         {list.error && <ErrorState message={errorMessage(list.error)} onRetry={() => list.refetch()} />}
         {list.data?.results.length === 0 && <EmptyState title="هنوز اعلانی ثبت نشده است" action={<Button onClick={() => setEditing("new")}>ایجاد اولین اعلان</Button>} />}
-        <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {list.data?.results.map((a) => (
             <li key={a.id} className="flex flex-wrap items-start justify-between gap-4 p-4">
               <div className="min-w-0 flex-1">
@@ -55,8 +55,8 @@ export function AnnouncementsAdminPage() {
                   {a.is_pinned && <Badge tone="brand">سنجاق‌شده</Badge>}
                   {a.is_active ? <Badge tone="green">فعال</Badge> : <Badge tone="amber">{new Date(a.publish_at) > new Date() ? "زمان‌بندی‌شده" : "منقضی"}</Badge>}
                 </div>
-                <p className="mt-1 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">{a.body}</p>
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">{a.body}</p>
+                <p className="mt-2 text-xs text-slate-500">
                   {a.author_name} · انتشار: {formatDateTime(a.publish_at)}
                   {a.expire_at && <> · انقضا: {formatDateTime(a.expire_at)}</>}
                 </p>

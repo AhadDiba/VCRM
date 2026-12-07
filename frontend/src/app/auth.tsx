@@ -105,7 +105,7 @@ function UnreachableScreen({ onRetry }: { onRetry: () => void }) {
       <div className="max-w-sm text-center">
         <p className="text-4xl" aria-hidden>📡</p>
         <h1 className="mt-4 text-lg font-bold">اتصال به سرور برقرار نیست</h1>
-        <p className="mt-2 text-sm leading-7 text-zinc-500">
+        <p className="mt-2 text-sm leading-7 text-slate-500">
           اینترنت یا شبکه سازمان را بررسی کنید. وقتی اتصال برقرار شود، برنامه خودکار دوباره تلاش می‌کند.
         </p>
         <Button className="mt-5" onClick={onRetry}>تلاش دوباره</Button>

@@ -18,10 +18,11 @@ import { toFaDigits } from "@/lib/digits";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-600/50",
+  primary:
+    "bg-linear-to-b from-brand-500 to-brand-700 text-white shadow-sm hover:from-brand-600 hover:to-brand-800 disabled:opacity-50",
   secondary:
-    "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
-  ghost: "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
+    "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800",
+  ghost: "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/50",
 };
 
@@ -57,7 +58,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /* ------------------------------------------------------------------ Form */
 
 const inputBase =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ className, invalid, ...rest }, ref) {
@@ -98,11 +99,11 @@ export function Field({ label, error, hint, children }: FieldProps) {
   const messages = Array.isArray(error) ? error : error ? [error] : [];
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </label>
       {children(id)}
-      {hint && !messages.length && <p className="text-xs text-zinc-500">{hint}</p>}
+      {hint && !messages.length && <p className="text-xs text-slate-500">{hint}</p>}
       {messages.map((m) => (
         <p key={m} className="text-xs text-red-600 dark:text-red-400">
           {m}
@@ -117,7 +118,7 @@ export function Checkbox({ label, checked, onChange }: { label: string; checked:
     <label className="flex cursor-pointer items-center gap-2 text-sm">
       <input
         type="checkbox"
-        className="size-4 rounded border-zinc-300 accent-brand-600"
+        className="size-4 rounded border-slate-300 accent-brand-600"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -134,7 +135,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     <select
       ref={ref}
       className={cn(
-        "h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900",
+        "h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900",
         className,
       )}
       {...rest}
@@ -148,7 +149,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cn(
-        "rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900",
+        "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900",
         className,
       )}
     >
@@ -159,7 +160,7 @@ export function Card({ className, children }: { className?: string; children: Re
 
 type Tone = "gray" | "green" | "red" | "amber" | "brand";
 const tones: Record<Tone, string> = {
-  gray: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  gray: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
   green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
   red: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
   amber: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
@@ -180,14 +181,14 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800", className)} />;
+  return <div className={cn("animate-pulse rounded-md bg-slate-200 dark:bg-slate-800", className)} />;
 }
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-      <p className="font-medium text-zinc-800 dark:text-zinc-200">{title}</p>
-      {description && <p className="max-w-sm text-sm text-zinc-500">{description}</p>}
+      <p className="font-medium text-slate-800 dark:text-slate-200">{title}</p>
+      {description && <p className="max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -211,7 +212,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-xl font-bold">{title}</h1>
-        {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
+        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -249,26 +250,26 @@ export function Modal({ open, title, onClose, children, footer, size = "md" }: M
         onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-xl backdrop:bg-black/40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
+        "m-auto w-[calc(100%-2rem)] rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-black/40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100",
         size === "lg" ? "max-w-2xl" : "max-w-lg",
       )}
     >
       {open && (
         <div className="animate-fade-in">
-          <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
             <h2 id={titleId} className="font-semibold">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="بستن"
-              className="rounded-md p-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               ✕
             </button>
           </div>
           <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
           {footer && (
-            <div className="flex justify-start gap-2 border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">{footer}</div>
+            <div className="flex justify-start gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">{footer}</div>
           )}
         </div>
       )}
@@ -308,8 +309,8 @@ export function ConfirmModal({
 export function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
   if (totalPages <= 1) return null;
   return (
-    <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
-      <span className="text-zinc-500">
+    <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm dark:border-slate-800">
+      <span className="text-slate-500">
         صفحه {toFaDigits(page)} از {toFaDigits(totalPages)}
       </span>
       <div className="flex gap-2">

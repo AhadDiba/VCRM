@@ -85,13 +85,13 @@ export function DeliveriesPage() {
       />
 
       {manage && (
-        <div className="mb-4 flex rounded-lg border border-zinc-300 p-0.5 sm:w-fit dark:border-zinc-700" role="tablist">
+        <div className="mb-4 flex rounded-lg border border-slate-300 p-0.5 sm:w-fit dark:border-slate-700" role="tablist">
           {([["all", "همه تحویل‌ها"], ["mine", "کالاهای تحویلی به من"]] as const).map(([v, label]) => (
             <button
               key={v}
               role="tab"
               aria-selected={scope === v}
-              className={cn("flex-1 rounded-md px-4 py-1.5 text-sm", scope === v ? "bg-brand-600 text-white" : "text-zinc-600 dark:text-zinc-400")}
+              className={cn("flex-1 rounded-md px-4 py-1.5 text-sm", scope === v ? "bg-brand-600 text-white" : "text-slate-600 dark:text-slate-400")}
               onClick={() => setParam("scope", v === "all" ? "" : v)}
             >
               {label}
@@ -140,19 +140,19 @@ export function DeliveriesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold">
-                    <bdi>{d.item_name}</bdi> <span className="font-normal text-zinc-500">— {formatQuantity(d)}</span>
+                    <bdi>{d.item_name}</bdi> <span className="font-normal text-slate-500">— {formatQuantity(d)}</span>
                   </p>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                    تحویل به <span className="font-medium text-zinc-800 dark:text-zinc-200">{d.recipient.full_name}</span>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    تحویل به <span className="font-medium text-slate-800 dark:text-slate-200">{d.recipient.full_name}</span>
                     {" "}در {formatDay(d.delivered_on)}
                     {d.project && <> · پروژه {d.project.name}</>}
                   </p>
-                  {d.description && <p className="mt-1 text-sm text-zinc-500">{d.description}</p>}
-                  <p className="mt-1 text-xs text-zinc-400">ثبت توسط {d.delivered_by.full_name}</p>
+                  {d.description && <p className="mt-1 text-sm text-slate-500">{d.description}</p>}
+                  <p className="mt-1 text-xs text-slate-400">ثبت توسط {d.delivered_by.full_name}</p>
                   {d.responded_at && (
-                    <p className="mt-2 text-xs text-zinc-500">
+                    <p className="mt-2 text-xs text-slate-500">
                       پاسخ تحویل‌گیرنده: {formatDateTime(d.responded_at)}
-                      {d.response_note && <span className="block text-sm text-zinc-700 dark:text-zinc-300">«{d.response_note}»</span>}
+                      {d.response_note && <span className="block text-sm text-slate-700 dark:text-slate-300">«{d.response_note}»</span>}
                     </p>
                   )}
                 </div>

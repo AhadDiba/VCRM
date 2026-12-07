@@ -133,7 +133,7 @@ export function TaskFormModal({ task, defaultProjectId, onClose }: Props) {
         </Field>
 
         <fieldset className="space-y-3">
-          <legend className="mb-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">مسئول</legend>
+          <legend className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">مسئول</legend>
           <div className="flex gap-4">
             {meta.data?.assignment_types.map((t) => (
               <label key={t.value} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -149,13 +149,13 @@ export function TaskFormModal({ task, defaultProjectId, onClose }: Props) {
             ))}
           </div>
           {form.assignment_type === "project" && (
-            <p className="text-xs text-zinc-500">همه اعضای فعلی پروژه (و اعضایی که بعداً اضافه شوند) این تسک را می‌بینند و می‌توانند روی آن کار کنند.</p>
+            <p className="text-xs text-slate-500">همه اعضای فعلی پروژه (و اعضایی که بعداً اضافه شوند) این تسک را می‌بینند و می‌توانند روی آن کار کنند.</p>
           )}
           {form.assignment_type === "users" && (
-            <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-              {form.project_id === "" && <p className="text-sm text-zinc-500">ابتدا پروژه را انتخاب کنید.</p>}
+            <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+              {form.project_id === "" && <p className="text-sm text-slate-500">ابتدا پروژه را انتخاب کنید.</p>}
               {members.isLoading && <Skeleton className="h-16" />}
-              {members.data?.length === 0 && <p className="text-sm text-zinc-500">این پروژه عضو فعالی ندارد.</p>}
+              {members.data?.length === 0 && <p className="text-sm text-slate-500">این پروژه عضو فعالی ندارد.</p>}
               <div className="grid gap-2 sm:grid-cols-2">
                 {members.data?.map((m) => (
                   <Checkbox

@@ -30,8 +30,8 @@ export function ProjectsAdminPage() {
               {!d.is_active && <Badge tone="red">غیرفعال</Badge>}
             </div>
             <ProjectMeta project={d} />
-            <p className="mt-3 flex-1 text-sm text-zinc-600 dark:text-zinc-400">{d.description || "بدون توضیحات"}</p>
-            <p className="mt-3 text-sm text-zinc-500">{formatNumber(d.member_count)} عضو فعال</p>
+            <p className="mt-3 flex-1 text-sm text-slate-600 dark:text-slate-400">{d.description || "بدون توضیحات"}</p>
+            <p className="mt-3 text-sm text-slate-500">{formatNumber(d.member_count)} عضو فعال</p>
             <div className="mt-4 flex gap-2">
               <Button size="sm" variant="secondary" onClick={() => setEditing(d)}>ویرایش</Button>
               <Button size="sm" variant="secondary" onClick={() => setMembersOf(d)}>مدیریت اعضا</Button>
@@ -169,9 +169,9 @@ function MembersModal({ project, onClose }: { project: Project; onClose: () => v
 
 export function ProjectMeta({ project }: { project: Pick<Project, "location" | "start_date"> }) {
   return (
-    <dl className="mt-2 space-y-1 text-sm text-zinc-500">
-      <div className="flex gap-1.5"><dt className="shrink-0">محل:</dt><dd className="text-zinc-700 dark:text-zinc-300">{project.location}</dd></div>
-      <div className="flex gap-1.5"><dt className="shrink-0">شروع:</dt><dd className="text-zinc-700 dark:text-zinc-300">{formatDayLong(project.start_date)}</dd></div>
+    <dl className="mt-2 space-y-1 text-sm text-slate-500">
+      <div className="flex gap-1.5"><dt className="shrink-0">محل:</dt><dd className="text-slate-700 dark:text-slate-300">{project.location}</dd></div>
+      <div className="flex gap-1.5"><dt className="shrink-0">شروع:</dt><dd className="text-slate-700 dark:text-slate-300">{formatDayLong(project.start_date)}</dd></div>
     </dl>
   );
 }

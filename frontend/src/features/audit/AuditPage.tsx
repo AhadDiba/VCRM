@@ -33,10 +33,10 @@ export function AuditPage() {
     <div>
       <PageHeader title="گزارش رویدادها" description="ثبت دائمی فعالیت‌های مهم سیستم" />
       <Card>
-        <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="border-b border-slate-200 p-4 dark:border-slate-800">
           <select
             aria-label="نوع رویداد"
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
             value={action}
             onChange={(e) => { setAction(e.target.value); setPage(1); }}
           >
@@ -49,7 +49,7 @@ export function AuditPage() {
         {list.data && list.data.results.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-zinc-50 text-right text-xs text-zinc-500 dark:bg-zinc-900/50">
+              <thead className="bg-slate-50 text-right text-xs text-slate-500 dark:bg-slate-900/50">
                 <tr>
                   <th className="px-4 py-3 font-medium">زمان</th>
                   <th className="px-4 py-3 font-medium">انجام‌دهنده</th>
@@ -57,13 +57,13 @@ export function AuditPage() {
                   <th className="px-4 py-3 font-medium">IP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {list.data.results.map((e) => (
                   <tr key={e.id}>
-                    <td className="whitespace-nowrap px-4 py-3 text-zinc-500">{formatDateTime(e.created_at)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(e.created_at)}</td>
                     <td className="px-4 py-3">{e.actor_name || <span className="ltr">{e.actor_username || "—"}</span>}</td>
                     <td className="px-4 py-3">{e.action_label}</td>
-                    <td className="ltr px-4 py-3 text-zinc-500">{e.ip ?? "—"}</td>
+                    <td className="ltr px-4 py-3 text-slate-500">{e.ip ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
