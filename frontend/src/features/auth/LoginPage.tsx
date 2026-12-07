@@ -45,9 +45,9 @@ export function LoginPage() {
         <div className="mb-8 text-center">
           <img
             src={logoFull}
-            alt="حفاظت الکترونیک عرفان"
-            width={420}
-            height={527}
+            alt="فرانوآوران افزارپرداز"
+            width={360}
+            height={408}
             className="mx-auto mb-5 h-auto w-40 rounded-xl bg-white p-2"
           />
           <h1 className="text-xl font-bold">ورود به سامانه</h1>
