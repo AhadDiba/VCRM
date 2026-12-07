@@ -78,7 +78,7 @@ export function Layout() {
     <nav className="flex h-full flex-col gap-6 overflow-y-auto p-3" aria-label="منوی اصلی">
       <div className="flex h-10 items-center gap-2 px-2">
         <img src={logoMark} alt="" className="size-8 shrink-0 rounded-md bg-white p-0.5 ring-1 ring-slate-200 dark:ring-slate-700" />
-        {!collapsed && <span className="truncate font-bold">CRM عرفان</span>}
+        {!collapsed && <span className="truncate font-bold">فارانوآوران</span>}
       </div>
       <NavGroup
         items={[
