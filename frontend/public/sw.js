@@ -6,7 +6,7 @@
  */
 const SHELL = "crm-shell-v1";
 const ASSETS = "crm-assets-v1";
-const STATIC = "crm-static-v1";
+const STATIC = "crm-static-v2";
 const KEEP = [SHELL, ASSETS, STATIC];
 const MAX_ASSETS = 80;
 
