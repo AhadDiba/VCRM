@@ -210,3 +210,71 @@ def test_direct_key_is_unique_per_pair(admin_client, admin_user, sara):
     second = client_for(sara).post(f"{CHAT}/direct", {"user_id": admin_user.id}, format="json").data["id"]
     assert first == second
     assert Conversation.objects.filter(kind="direct").count() == 1
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+
+
+@pytest.fixture
+def media(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path / "media"
+    return settings.MEDIA_ROOT
+
+
+def _upload(name, content, mime="application/octet-stream"):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return SimpleUploadedFile(name, content, content_type=mime)
+
+
+def test_send_files_in_chat(media, admin_client, standard_user, sara):
+    room = make_room(admin_client, standard_user)
+    url = f"{CHAT}/conversations/{room['id']}/messages"
+    ali = client_for(standard_user)
+
+    # فقط فایل، بدون متن
+    res = ali.post(url, {"files": [_upload("نقشه.png", PNG), _upload("گزارش.pdf", b"%PDF-1.4 test")]}, format="multipart")
+    assert res.status_code == 201, res.data
+    assert res.data["body"] == ""
+    files = res.data["attachments"]
+    assert [f["original_name"] for f in files] == ["نقشه.png", "گزارش.pdf"]
+    assert files[0]["is_image"] is True and files[1]["is_image"] is False
+
+    # متن همراه فایل
+    res = admin_client.post(url, {"body": "فاکتور پیوست شد", "files": [_upload("f.txt", b"hello")]}, format="multipart")
+    assert res.status_code == 201 and res.data["body"] == "فاکتور پیوست شد"
+
+    listed = admin_client.get(url).data["results"]
+    assert [len(m["attachments"]) for m in listed] == [2, 1]
+    conv = ali.get(f"{CHAT}/conversations").data["results"][0]
+    assert conv["last_message"]["body"] == "فاکتور پیوست شد"
+
+    # دانلود برای اعضا؛ تصویر با inline داخل صفحه
+    img = admin_client.get(files[0]["url"] + "?inline=1")
+    assert img.status_code == 200 and img["Content-Type"] == "image/png"
+    assert "inline" in img["Content-Disposition"]
+    pdf = ali.get(files[1]["url"] + "?inline=1")
+    assert "attachment" in pdf["Content-Disposition"]
+    assert b"".join(pdf.streaming_content).startswith(b"%PDF")
+    # غیرعضو دسترسی ندارد
+    assert client_for(sara).get(files[0]["url"]).status_code == 404
+
+
+def test_chat_file_validation(media, admin_client, standard_user):
+    room = make_room(admin_client, standard_user)
+    url = f"{CHAT}/conversations/{room['id']}/messages"
+    bad = admin_client.post(url, {"files": [_upload("virus.exe", b"MZ\x90\x00")]}, format="multipart")
+    assert bad.status_code == 400 and "files" in bad.data["fields"]
+    fake = admin_client.post(url, {"files": [_upload("photo.png", b"not a png")]}, format="multipart")
+    assert fake.status_code == 400
+    assert admin_client.post(url, {"body": "  "}, format="multipart").status_code == 400
+    # هیچ پیام یا فایلی ذخیره نشده است
+    assert admin_client.get(url).data["results"] == []
+    assert not any(p.is_file() for p in media.rglob("*")) if media.exists() else True
+
+
+def test_last_message_with_only_file_shows_placeholder(media, admin_client, standard_user):
+    room = make_room(admin_client, standard_user)
+    admin_client.post(f"{CHAT}/conversations/{room['id']}/messages", {"files": [_upload("a.png", PNG)]}, format="multipart")
+    conv = client_for(standard_user).get(f"{CHAT}/conversations").data["results"][0]
+    assert conv["last_message"]["body"] == "📎 فایل"

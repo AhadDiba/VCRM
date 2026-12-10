@@ -43,6 +43,9 @@ class Actions:
     DELIVERY_DELETED = "delivery.deleted"
     DELIVERY_CONFIRMED = "delivery.confirmed"
     DELIVERY_REJECTED = "delivery.rejected"
+    PAYMENT_CREATED = "payment.created"
+    PAYMENT_UPDATED = "payment.updated"
+    PAYMENT_DELETED = "payment.deleted"
 
 
 ACTION_LABELS_FA = {
@@ -81,6 +84,9 @@ ACTION_LABELS_FA = {
     Actions.DELIVERY_DELETED: "حذف تحویل کالا",
     Actions.DELIVERY_CONFIRMED: "تأیید دریافت کالا",
     Actions.DELIVERY_REJECTED: "اعلام عدم دریافت کالا",
+    Actions.PAYMENT_CREATED: "ثبت پرداخت",
+    Actions.PAYMENT_UPDATED: "ویرایش پرداخت",
+    Actions.PAYMENT_DELETED: "حذف پرداخت",
 }
 
 

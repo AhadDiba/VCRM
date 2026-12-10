@@ -1,14 +1,27 @@
 from rest_framework import serializers
 
-from .models import Message
+from .models import Message, MessageAttachment
+
+
+class MessageAttachmentSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+    is_image = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = MessageAttachment
+        fields = ["id", "original_name", "mime", "size", "is_image", "url"]
+
+    def get_url(self, obj):
+        return f"/api/v1/chat/attachments/{obj.pk}"
 
 
 class MessageSerializer(serializers.ModelSerializer):
     sender = serializers.SerializerMethodField()
+    attachments = MessageAttachmentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Message
-        fields = ["id", "conversation_id", "sender", "body", "created_at"]
+        fields = ["id", "conversation_id", "sender", "body", "attachments", "created_at"]
 
     def get_sender(self, obj):
         return {"id": obj.sender_id, "full_name": obj.sender.full_name}
@@ -47,9 +60,9 @@ class ConversationSerializer(serializers.Serializer):
         return {"id": other.pk, "full_name": other.full_name, "is_active": other.is_active} if other else None
 
     def get_last_message(self, obj):
-        if not obj.last_message_body:
+        if obj.last_message_sender_id is None:
             return None
-        return {"body": obj.last_message_body[:120], "sender_id": obj.last_message_sender_id}
+        return {"body": (obj.last_message_body or "📎 فایل")[:120], "sender_id": obj.last_message_sender_id}
 
     def get_can_manage(self, obj):
         return obj.kind == "room" and self.context.get("can_manage", False)

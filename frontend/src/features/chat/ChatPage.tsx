@@ -6,12 +6,12 @@ import { useAuth } from "@/app/auth";
 import { appendMessage, useRealtime } from "@/app/realtime";
 import { Button, ConfirmModal, EmptyState, ErrorState, Field, Input, Modal, Skeleton } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
-import { Avatar } from "@/features/tasks/shared";
+import { Avatar, useTaskMeta } from "@/features/tasks/shared";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatRelative } from "@/lib/date";
 import { toFaDigits } from "@/lib/digits";
-import type { ChatContact, ChatConversation, ChatMessage, ChatMessagesPage, ChatRoomDetail } from "@/lib/types";
+import type { ChatAttachment, ChatContact, ChatConversation, ChatMessage, ChatMessagesPage, ChatRoomDetail } from "@/lib/types";
 
 interface ConversationList {
   results: ChatConversation[];
@@ -244,7 +244,8 @@ function ConversationView({ id, conv }: { id: number; conv?: ChatConversation })
                       )}
                     >
                       {showName && <p className="text-xs font-semibold text-brand-600 dark:text-brand-100">{m.sender.full_name}</p>}
-                      <p className="whitespace-pre-wrap break-words" dir="auto">{m.body}</p>
+                      {m.attachments?.length > 0 && <MessageAttachments items={m.attachments} mine={mine} />}
+                      {m.body && <p className="whitespace-pre-wrap break-words" dir="auto">{m.body}</p>}
                       <p className={cn("mt-0.5 text-left text-[11px]", mine ? "text-white/70" : "text-slate-400")}>
                         {toFaDigits(new Date(m.created_at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }))}
                       </p>
@@ -269,29 +270,123 @@ function ConversationView({ id, conv }: { id: number; conv?: ChatConversation })
   );
 }
 
+/** حداکثر حجم هر درخواست در Nginx ۲۵ مگابایت است؛ فایل‌ها در دسته‌های کوچک‌تر فرستاده می‌شوند. */
+const BATCH_BYTES = 24 * 1024 * 1024;
+
+function batchFiles(files: File[]): File[][] {
+  const batches: File[][] = [];
+  let current: File[] = [];
+  let size = 0;
+  for (const f of files) {
+    if (current.length && (size + f.size > BATCH_BYTES || current.length >= 10)) {
+      batches.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(f);
+    size += f.size;
+  }
+  if (current.length) batches.push(current);
+  return batches;
+}
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${toFaDigits(Math.max(1, Math.round(bytes / 1024)))} کیلوبایت`;
+  return `${toFaDigits((bytes / (1024 * 1024)).toFixed(1))} مگابایت`;
+}
+
+function MessageAttachments({ items, mine }: { items: ChatAttachment[]; mine: boolean }) {
+  const images = items.filter((a) => a.is_image);
+  const others = items.filter((a) => !a.is_image);
+  return (
+    <div className="mb-1 space-y-1.5">
+      {images.length > 0 && (
+        <div className={cn("grid gap-1.5", images.length > 1 && "grid-cols-2")}>
+          {images.map((a) => (
+            <a key={a.id} href={`${a.url}?inline=1`} target="_blank" rel="noopener" title={a.original_name} className="block overflow-hidden rounded-lg">
+              <img src={`${a.url}?inline=1`} alt={a.original_name} loading="lazy" className="max-h-64 w-full bg-black/5 object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
+      {others.map((a) => (
+        <a
+          key={a.id}
+          href={a.url}
+          download={a.original_name}
+          className={cn(
+            "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs",
+            mine ? "bg-white/15 hover:bg-white/25" : "bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600",
+          )}
+        >
+          <span aria-hidden className="text-base">📄</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium" dir="auto">{a.original_name}</span>
+            <span className={mine ? "text-white/70" : "text-slate-500 dark:text-slate-400"}>{formatSize(a.size)}</span>
+          </span>
+          <span aria-hidden>⬇</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function Composer({ conversationId, disabled, onSent }: { conversationId: number; disabled: boolean; onSent: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const meta = useTaskMeta();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const send = useMutation({
-    mutationFn: (text: string) => api.post<ChatMessage>(`chat/conversations/${conversationId}/messages`, { body: text }),
-    onSuccess: (msg) => {
+    mutationFn: async ({ text, attached }: { text: string; attached: File[] }) => {
+      const url = `chat/conversations/${conversationId}/messages`;
+      if (!attached.length) return [await api.post<ChatMessage>(url, { body: text })];
+      const sent: ChatMessage[] = [];
+      for (const [i, batch] of batchFiles(attached).entries()) {
+        const form = new FormData();
+        if (i === 0 && text) form.append("body", text);
+        batch.forEach((f) => form.append("files", f));
+        try {
+          const msg = await api.post<ChatMessage>(url, form);
+          sent.push(msg);
+          appendMessage(qc, msg);
+        } catch (err) {
+          if (!sent.length) throw err;
+          toast.error(`بعضی فایل‌ها فرستاده نشدند: ${errorMessage(err)}`);
+          break;
+        }
+      }
+      return sent;
+    },
+    onSuccess: (msgs, vars) => {
       onSent();
-      appendMessage(qc, msg);
+      if (!vars.attached.length) msgs.forEach((m) => appendMessage(qc, m));
       qc.invalidateQueries({ queryKey: ["chat", "conversations"] });
     },
-    onError: (err, text) => {
-      setBody(text);
+    onError: (err, vars) => {
+      setBody(vars.text);
+      setFiles(vars.attached);
       toast.error(errorMessage(err));
     },
   });
 
+  const maxBytes = (meta.data?.max_upload_mb ?? 20) * 1024 * 1024;
+
+  function addFiles(list: FileList | null) {
+    const picked = Array.from(list ?? []);
+    const tooBig = picked.filter((f) => f.size > maxBytes);
+    if (tooBig.length) toast.error(`حجم «${tooBig[0].name}» بیش از ${toFaDigits(maxBytes / 1024 / 1024)} مگابایت است.`);
+    setFiles((prev) => [...prev, ...picked.filter((f) => f.size <= maxBytes)].slice(0, 20));
+  }
+
   function submit(e?: FormEvent) {
     e?.preventDefault();
     const text = body.trim();
-    if (!text || send.isPending) return;
+    if ((!text && !files.length) || send.isPending) return;
     setBody("");
-    send.mutate(text);
+    setFiles([]);
+    send.mutate({ text, attached: files });
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -305,20 +400,70 @@ function Composer({ conversationId, disabled, onSent }: { conversationId: number
     return <p className="border-t border-slate-200 bg-white p-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">این کاربر غیرفعال است.</p>;
   }
   return (
-    <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-      <textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        onKeyDown={onKeyDown}
-        rows={1}
-        maxLength={4000}
-        placeholder="پیام خود را بنویسید…"
-        title="Enter برای ارسال، Shift+Enter برای خط جدید"
-        aria-label="متن پیام"
-        dir={body ? "auto" : "rtl"}
-        className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
-      />
-      <Button type="submit" disabled={!body.trim()} loading={send.isPending}>ارسال</Button>
+    <form
+      onSubmit={submit}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        addFiles(e.dataTransfer.files);
+      }}
+      className="border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+    >
+      {files.length > 0 && (
+        <ul className="mb-2 flex flex-wrap gap-2" aria-label="فایل‌های انتخاب‌شده">
+          {files.map((f, i) => (
+            <li key={`${f.name}-${i}`} className="flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 text-xs dark:bg-slate-800">
+              <span dir="auto" className="max-w-48 truncate">{f.name}</span>
+              <span className="text-slate-400">{formatSize(f.size)}</span>
+              <button type="button" aria-label={`حذف ${f.name}`} className="text-slate-500 hover:text-red-600" onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-end gap-2">
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          className="sr-only"
+          aria-label="پیوست فایل"
+          accept={meta.data?.allowed_extensions.join(",")}
+          onChange={(e) => {
+            addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          title="پیوست فایل"
+          aria-label="پیوست فایل"
+          onClick={() => fileInput.current?.click()}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8" />
+          </svg>
+        </button>
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          onKeyDown={onKeyDown}
+          onPaste={(e) => {
+            if (e.clipboardData.files.length) {
+              e.preventDefault();
+              addFiles(e.clipboardData.files);
+            }
+          }}
+          rows={1}
+          maxLength={4000}
+          placeholder={files.length ? "توضیح (اختیاری)…" : "پیام خود را بنویسید…"}
+          title="Enter برای ارسال، Shift+Enter برای خط جدید"
+          aria-label="متن پیام"
+          dir={body ? "auto" : "rtl"}
+          className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+        />
+        <Button type="submit" disabled={!body.trim() && !files.length} loading={send.isPending}>ارسال</Button>
+      </div>
     </form>
   );
 }

@@ -49,10 +49,31 @@ class Message(models.Model):
     id = models.BigAutoField(primary_key=True)
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="chat_messages")
-    body = models.TextField("متن", max_length=4000)
+    body = models.TextField("متن", max_length=4000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "chat_messages"
         ordering = ["id"]
         indexes = [models.Index(fields=["conversation", "id"], name="chat_message_conv_idx")]
+
+
+class MessageAttachment(models.Model):
+    """فایل پیوست پیام. فایل‌ها فقط از مسیر محافظت‌شده و برای اعضای گفتگو دانلود می‌شوند."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField("فایل", max_length=255)
+    original_name = models.CharField("نام فایل", max_length=255)
+    mime = models.CharField("نوع", max_length=100)
+    size = models.PositiveBigIntegerField("حجم")
+    sha256 = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "chat_attachments"
+        ordering = ["id"]
+        indexes = [models.Index(fields=["message"], name="chat_attachment_message_idx")]
+
+    @property
+    def is_image(self) -> bool:
+        return self.mime.startswith("image/")

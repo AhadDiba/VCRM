@@ -91,7 +91,7 @@ export function DeliveriesPage() {
               key={v}
               role="tab"
               aria-selected={scope === v}
-              className={cn("flex-1 rounded-md px-4 py-1.5 text-sm", scope === v ? "bg-brand-600 text-white" : "text-slate-600 dark:text-slate-400")}
+              className={cn("flex-1 whitespace-nowrap rounded-md px-4 py-1.5 text-sm", scope === v ? "bg-brand-600 text-white" : "text-slate-600 dark:text-slate-400")}
               onClick={() => setParam("scope", v === "all" ? "" : v)}
             >
               {label}

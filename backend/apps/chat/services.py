@@ -12,8 +12,9 @@ from apps.accounts.access import get_grants
 from apps.accounts.models import User
 from apps.audit.services import Actions, log_action
 from apps.core.errors import DomainError, NotFoundError, PermissionDeniedError
+from apps.tasks import files
 
-from .models import Conversation, ConversationMember, Message
+from .models import Conversation, ConversationMember, Message, MessageAttachment
 from .realtime import notify_users
 
 MAX_ROOM_MEMBERS = 500
@@ -205,31 +206,52 @@ def open_direct(*, actor, target_id: int) -> Conversation:
 # ---------------------------------------------------------------- پیام
 
 
-@transaction.atomic
-def send_message(*, actor, conv: Conversation, body: str) -> Message:
+def send_message(*, actor, conv: Conversation, body: str, uploads: list | None = None) -> Message:
     body = (body or "").strip()
-    if not body:
-        raise DomainError("پیام خالی است.", fields={"body": ["متن پیام را بنویسید."]})
+    uploads = uploads or []
+    if not body and not uploads:
+        raise DomainError("پیام خالی است.", fields={"body": ["متن پیام را بنویسید یا فایلی پیوست کنید."]})
     if len(body) > 4000:
         raise DomainError("پیام بیش از ۴۰۰۰ کاراکتر است.", fields={"body": ["پیام طولانی است."]})
-    conv = Conversation.objects.select_for_update().get(pk=conv.pk)
-    if conv.is_archived:
-        raise DomainError("این گفتگو بایگانی شده است.")
-    if not conv.member_links.filter(user=actor).exists():
-        raise PermissionDeniedError("عضو این گفتگو نیستید.")
-    if conv.kind == Conversation.Kind.DIRECT:
-        # اگر طرف مقابل غیرفعال شده یا دیگر مجاز نیست، پیام خصوصی ممکن نیست
-        other = conv.member_links.exclude(user=actor).values_list("user_id", flat=True).first()
-        if other is None or not contacts_for(actor).filter(pk=other).exists():
-            raise PermissionDeniedError("امکان ارسال پیام در این گفتگو وجود ندارد.")
-    msg = Message.objects.create(conversation=conv, sender=actor, body=body)
-    conv.last_message_at = msg.created_at
-    conv.save(update_fields=["last_message_at"])
-    ConversationMember.objects.filter(conversation=conv, user=actor).update(last_read_message_id=msg.pk)
-    from .serializers import MessageSerializer
+    if len(uploads) > files.MAX_FILES_PER_REQUEST:
+        raise DomainError(
+            f"حداکثر {files.MAX_FILES_PER_REQUEST} فایل در هر پیام مجاز است.", fields={"files": ["تعداد فایل زیاد است."]}
+        )
+    for upload in uploads:
+        files.validate_upload(upload)
 
-    notify_users(member_ids(conv), _event("message.created", conv, message=MessageSerializer(msg).data))
-    return msg
+    saved: list[str] = []
+    try:
+        with transaction.atomic():
+            conv = Conversation.objects.select_for_update().get(pk=conv.pk)
+            if conv.is_archived:
+                raise DomainError("این گفتگو بایگانی شده است.")
+            if not conv.member_links.filter(user=actor).exists():
+                raise PermissionDeniedError("عضو این گفتگو نیستید.")
+            if conv.kind == Conversation.Kind.DIRECT:
+                # اگر طرف مقابل غیرفعال شده یا دیگر مجاز نیست، پیام خصوصی ممکن نیست
+                other = conv.member_links.exclude(user=actor).values_list("user_id", flat=True).first()
+                if other is None or not contacts_for(actor).filter(pk=other).exists():
+                    raise PermissionDeniedError("امکان ارسال پیام در این گفتگو وجود ندارد.")
+            msg = Message.objects.create(conversation=conv, sender=actor, body=body)
+            for upload in uploads:
+                stored = files.store_upload(upload, folder=f"chat/{conv.pk}")
+                saved.append(stored.path)
+                MessageAttachment.objects.create(
+                    message=msg, file=stored.path, original_name=stored.original_name,
+                    mime=stored.mime, size=stored.size, sha256=stored.sha256,
+                )
+            conv.last_message_at = msg.created_at
+            conv.save(update_fields=["last_message_at"])
+            ConversationMember.objects.filter(conversation=conv, user=actor).update(last_read_message_id=msg.pk)
+            from .serializers import MessageSerializer
+
+            notify_users(member_ids(conv), _event("message.created", conv, message=MessageSerializer(msg).data))
+            return msg
+    except Exception:
+        # اگر تراکنش برگشت خورد، فایل‌های ذخیره‌شده روی دیسک یتیم نمانند
+        files.delete_stored(saved)
+        raise
 
 
 def mark_read(*, user, conv: Conversation) -> None:

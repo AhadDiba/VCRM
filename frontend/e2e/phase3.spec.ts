@@ -56,11 +56,11 @@ test("گفتگو: مدیر اتاق می‌سازد، پیام لحظه‌ای �
 
   await admin.getByLabel("متن پیام").fill("سلام، گزارش هفتگی را تا ظهر بفرستید.");
   await admin.getByLabel("متن پیام").press("Enter");
-  await expect(user.getByText("سلام، گزارش هفتگی را تا ظهر بفرستید.")).toBeVisible({ timeout: 10_000 });
+  await expect(user.locator("p", { hasText: "سلام، گزارش هفتگی را تا ظهر بفرستید." })).toBeVisible({ timeout: 10_000 });
 
   await user.getByLabel("متن پیام").fill("چشم، تا ظهر می‌فرستم.");
   await user.getByRole("button", { name: "ارسال" }).click();
-  await expect(admin.getByText("چشم، تا ظهر می‌فرستم.")).toBeVisible({ timeout: 10_000 });
+  await expect(admin.locator("p", { hasText: "چشم، تا ظهر می‌فرستم." })).toBeVisible({ timeout: 10_000 });
 
   // پیام خصوصی مدیر به کاربر؛ کاربر نشانگر پیام خوانده‌نشده می‌بیند
   await admin.goto("/chat");
@@ -78,7 +78,7 @@ test("گفتگو: مدیر اتاق می‌سازد، پیام لحظه‌ای �
   await expect(chatLink).toContainText("۱", { timeout: 10_000 });
   await chatLink.click();
   await user.getByRole("link", { name: /مدیر/ }).first().click();
-  await expect(user.getByText("یک سؤال خصوصی دارم.")).toBeVisible();
+  await expect(user.locator("p", { hasText: "یک سؤال خصوصی دارم." })).toBeVisible();
   await expect(chatLink).not.toContainText("۱");
 
   // کاربر عادی نمی‌تواند اتاق بسازد و فقط می‌تواند به مدیر پیام دهد

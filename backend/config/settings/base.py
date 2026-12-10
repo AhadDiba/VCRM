@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "apps.chat",
     "apps.tools",
     "apps.deliveries",
+    "apps.finance",
     "apps.audit",
     "apps.reports",
 ]

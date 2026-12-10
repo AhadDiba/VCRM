@@ -31,6 +31,7 @@ PERMISSIONS: list[PermissionDef] = [
     PermissionDef("task.approve", "تأیید یا برگشت تسک", "tasks"),
     PermissionDef("tool.manage", "مدیریت ابزارها", "tools"),
     PermissionDef("delivery.manage", "مدیریت کالاهای تحویلی", "deliveries"),
+    PermissionDef("finance.manage", "مدیریت مالی و پرداخت‌ها", "finance"),
     PermissionDef("chat.with_admin", "چت با مدیر", "chat"),
     PermissionDef("chat.with_users", "چت با کاربران", "chat"),
     PermissionDef("report.view", "مشاهده گزارش‌ها", "reports"),

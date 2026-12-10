@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
@@ -43,7 +45,7 @@ class DeliverySerializer(serializers.ModelSerializer):
 
 class DeliveryWriteSerializer(serializers.Serializer):
     item_name = serializers.CharField(max_length=200)
-    quantity = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0.01)
+    quantity = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
     unit = serializers.CharField(max_length=30, required=False, default="عدد")
     description = serializers.CharField(allow_blank=True, required=False, default="")
     recipient_id = serializers.IntegerField()

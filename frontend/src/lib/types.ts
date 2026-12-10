@@ -212,11 +212,21 @@ export interface ChatConversation {
   can_manage: boolean;
 }
 
+export interface ChatAttachment {
+  id: number;
+  original_name: string;
+  mime: string;
+  size: number;
+  is_image: boolean;
+  url: string;
+}
+
 export interface ChatMessage {
   id: number;
   conversation_id: number;
   sender: { id: number; full_name: string };
   body: string;
+  attachments: ChatAttachment[];
   created_at: string;
 }
 
@@ -287,6 +297,26 @@ export interface Delivery {
   status_label: string;
   responded_at: string | null;
   response_note: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------------------------------------------------------------- مالی
+
+export type PaymentMethod = "cash" | "transfer" | "cheque" | "other";
+
+export interface Payment {
+  id: number;
+  recipient: Person;
+  /** تومان */
+  amount: number;
+  paid_on: string;
+  reason: string;
+  method: PaymentMethod;
+  method_label: string;
+  project: ProjectBrief | null;
+  note: string;
+  created_by: Person;
   created_at: string;
   updated_at: string;
 }

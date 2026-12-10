@@ -12,6 +12,7 @@ import { NotFoundPage } from "@/features/NotFoundPage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
 import { ChatPage } from "@/features/chat/ChatPage";
 import { DeliveriesPage } from "@/features/deliveries/DeliveriesPage";
+import { FinancePage } from "@/features/finance/FinancePage";
 import { ToolsRoute } from "@/features/tools/ToolsPage";
 import { TaskDetailPage } from "@/features/tasks/TaskDetailPage";
 import { TasksPage } from "@/features/tasks/TasksPage";
@@ -59,6 +60,7 @@ export function App() {
                 <Route path="projects/:id" element={<ProjectPage />} />
                 <Route path="tools" element={<ToolsRoute />} />
                 <Route path="deliveries" element={<DeliveriesPage />} />
+                <Route path="finance" element={<FinancePage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="admin/users" element={<RequirePermission code="user.manage"><UsersPage /></RequirePermission>} />
                 <Route path="admin/projects" element={<RequirePermission code="project.manage"><ProjectsAdminPage /></RequirePermission>} />

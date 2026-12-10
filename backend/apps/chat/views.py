@@ -1,14 +1,16 @@
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.errors import DomainError
+from apps.core.errors import DomainError, NotFoundError
 
 from . import services
-from .models import Message
+from .models import Message, MessageAttachment
 from .serializers import ConversationSerializer, MessageSerializer
 
 PAGE = 50
@@ -125,10 +127,11 @@ class DirectView(APIView):
 
 class MessagesView(APIView):
     permission_classes = [ChatPermission]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request, pk):
         conv = services.get_conversation(request.user, pk)
-        qs = Message.objects.filter(conversation=conv).select_related("sender").order_by("-id")
+        qs = Message.objects.filter(conversation=conv).select_related("sender").prefetch_related("attachments").order_by("-id")
         before = request.query_params.get("before")
         if before and before.isdigit():
             qs = qs.filter(id__lt=int(before))
@@ -139,7 +142,10 @@ class MessagesView(APIView):
 
     def post(self, request, pk):
         conv = services.get_conversation(request.user, pk)
-        msg = services.send_message(actor=request.user, conv=conv, body=str(request.data.get("body", "")))
+        msg = services.send_message(
+            actor=request.user, conv=conv, body=str(request.data.get("body", "")),
+            uploads=request.FILES.getlist("files"),
+        )
         return Response(MessageSerializer(msg).data, status=status.HTTP_201_CREATED)
 
 
@@ -151,3 +157,26 @@ class ReadView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+
+
+class AttachmentView(APIView):
+    """دانلود پیوست پیام فقط برای اعضای همان گفتگو. تصاویر با ?inline=1 داخل صفحه نمایش داده می‌شوند."""
+
+    permission_classes = [ChatPermission]
+
+    def get(self, request, pk):
+        attachment = get_object_or_404(
+            MessageAttachment.objects.filter(message__conversation__member_links__user=request.user), pk=pk
+        )
+        try:
+            handle = attachment.file.open("rb")
+        except FileNotFoundError as exc:
+            raise NotFoundError("فایل روی سرور پیدا نشد.") from exc
+        inline = request.query_params.get("inline") == "1" and attachment.is_image
+        response = FileResponse(
+            handle, as_attachment=not inline, filename=attachment.original_name, content_type=attachment.mime
+        )
+        response["Cache-Control"] = "private, max-age=3600"
+        response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; sandbox"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

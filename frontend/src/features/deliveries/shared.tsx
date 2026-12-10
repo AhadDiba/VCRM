@@ -27,10 +27,11 @@ export function usePendingDeliveries(enabled = true) {
 }
 
 /** کاربران فعال برای انتخاب تحویل‌گیرنده (فقط مدیر). */
-export function useActiveUsers() {
+export function useActiveUsers(enabled = true) {
   return useQuery({
     queryKey: ["users", "all-active"],
     queryFn: () => api.get<Paginated<UserRow>>("users", { is_active: "true", page_size: 100 }),
+    enabled,
   });
 }
 

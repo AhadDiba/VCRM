@@ -86,6 +86,7 @@ export function Layout() {
           ...(chatEnabled ? [{ to: "/chat", label: "پیام‌ها", icon: icon("M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"), badge: unread }] : []),
           { to: "/tools", label: can("tool.manage") ? "ابزار" : "ابزارهای من", icon: icon("M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z") },
           { to: "/deliveries", label: "کالاهای تحویلی", icon: icon("M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"), badge: pendingDeliveries },
+          { to: "/finance", label: "مالی", icon: icon("M3 7h18v12H3zM3 11h18M7 15h4M16 3l-4 4-4-4") },
         ]}
         collapsed={collapsed} onNavigate={() => setMobileOpen(false)} />
       {projectNav.length > 0 && (

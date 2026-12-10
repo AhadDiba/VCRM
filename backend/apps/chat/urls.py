@@ -11,4 +11,5 @@ urlpatterns = [
     path("chat/direct", views.DirectView.as_view()),
     path("chat/conversations/<int:pk>/messages", views.MessagesView.as_view()),
     path("chat/conversations/<int:pk>/read", views.ReadView.as_view()),
+    path("chat/attachments/<int:pk>", views.AttachmentView.as_view()),
 ]

@@ -15,6 +15,7 @@ type ServerEvent =
   | { type: "message.created"; conversation_id: number; message: ChatMessage }
   | { type: "conversation.updated" | "conversation.read"; conversation_id: number }
   | { type: "delivery.updated"; delivery_id: number }
+  | { type: "payment.updated" }
   | { type: "pong" };
 
 export function appendMessage(qc: QueryClient, message: ChatMessage) {
@@ -28,6 +29,10 @@ function handle(qc: QueryClient, event: ServerEvent) {
   if (event.type === "pong") return;
   if (event.type === "delivery.updated") {
     qc.invalidateQueries({ queryKey: ["deliveries"] });
+    return;
+  }
+  if (event.type === "payment.updated") {
+    qc.invalidateQueries({ queryKey: ["payments"] });
     return;
   }
   if (event.type === "message.created") appendMessage(qc, event.message);
@@ -56,6 +61,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         // پس از وصل شدن دوباره، چیزهایی که در زمان قطعی از دست رفته‌اند دوباره خوانده می‌شوند
         qc.invalidateQueries({ queryKey: ["chat"] });
         qc.invalidateQueries({ queryKey: ["deliveries"] });
+        qc.invalidateQueries({ queryKey: ["payments"] });
         ping = setInterval(() => socket?.readyState === WebSocket.OPEN && socket.send('{"type":"ping"}'), 25_000);
       };
       socket.onmessage = (e) => {
